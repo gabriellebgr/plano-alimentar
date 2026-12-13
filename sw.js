@@ -1,9 +1,12 @@
 // Service worker do Plano Alimentar 1.400: guarda o app para abrir sem internet.
-const CACHE = 'plano1400-225d75ea0f';
+const CACHE = 'plano1400-225d75ea0f-p1';
 const FONTES = 'plano1400-fontes';
 const LIBS = 'plano1400-libs';
 const APP = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './apple-touch-icon.png'];
+// O Meu Paladar (pasta paladar/) é outro app no mesmo endereço, com service worker próprio:
+// este aqui não responde pelos arquivos dele e só apaga caches com o prefixo "plano1400-".
+const PALADAR = new URL('./paladar/', self.location).pathname;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
@@ -11,7 +14,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FONTES && k !== LIBS).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('plano1400-') && k !== CACHE && k !== FONTES && k !== LIBS).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -19,6 +22,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.startsWith(PALADAR)) return;
   if (url.origin === self.location.origin) {
     if (req.mode === 'navigate') {
       // Com internet, pega a versão mais nova; sem internet, usa a guardada.

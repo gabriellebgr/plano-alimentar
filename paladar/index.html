@@ -1,0 +1,1363 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meu Paladar</title>
+<meta name="description" content="Diário de provas para descobrir do que você gosta: notas, gostos, texturas, duelos e descobertas.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meu Paladar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FBF5EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17110D" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Caveat:wght@700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#FBF5EC; --surface:#FFFFFF; --surface-2:#F4EADC; --ink:#2B1E17; --ink-2:#6E5F55; --line:#E8DCCB;
+  --ketchup:#C93B25; --ketchup-soft:#FBE3DC; --mostarda:#E3A21A; --mostarda-soft:#FBEFCF; --mostarda-ink:#7A5300;
+  --verde:#2A7F55; --verde-soft:#DDF1E6; --azul:#2F6FA8;
+  --shadow:0 1px 2px rgba(43,30,23,.06),0 10px 24px -14px rgba(43,30,23,.28);
+  --r:18px;
+  --btn:#C93B25; --btn-verde:#2A7F55; --btn-azul:#2F6FA8;
+  --f-display:"Bricolage Grotesque","Inter",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#17110D; --surface:#211913; --surface-2:#2E241C; --ink:#F3E9DE; --ink-2:#BBAB9B; --line:#3B2F26;
+    --ketchup:#F2705A; --ketchup-soft:#3D1F18; --mostarda:#F2C14E; --mostarda-soft:#3A2D12; --mostarda-ink:#F2C14E;
+    --verde:#5CC795; --verde-soft:#123224; --azul:#7DB5E8;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 24px -14px rgba(0,0,0,.7);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--f-body);min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--ketchup)}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:-.02em;margin:0}
+.h1{font-size:30px;line-height:1.05;font-weight:800}
+.h2{font-size:24px;line-height:1.1;font-weight:800}
+.h3{font-size:17px;line-height:1.2;font-weight:750}
+p{margin:6px 0}
+.mao{font-family:var(--f-hand);font-size:25px;color:var(--ketchup);line-height:1;margin:0 0 4px}
+.sub{color:var(--ink-2);font-size:14px}
+.oculto{display:none !important}
+.sr{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* topo e abas */
+.topo{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+.topo .marca{font:800 19px/1 var(--f-display);letter-spacing:-.02em;display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.topo .logo{width:30px;height:30px;border-radius:9px;display:block}
+.voltar{appearance:none;border:0;background:var(--surface);box-shadow:var(--shadow);width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:26px;line-height:1;cursor:pointer;padding:0 0 3px}
+.sync{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde)}
+.sync[data-s="pendente"]::before{background:var(--mostarda)}
+.sync[data-s="offline"]::before,.sync[data-s="conectando"]::before{background:#9a8d82}
+main{max-width:560px;margin:0 auto;padding:8px 16px calc(100px + env(safe-area-inset-bottom,0px))}
+body[data-form="1"] main,body[data-modo="entrar"] main,body[data-modo="semacesso"] main{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.abas a{flex:1;max-width:112px;text-decoration:none;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:650;padding:5px 0;border-radius:12px}
+.abas a .i{font-size:21px;line-height:1;filter:grayscale(1);opacity:.7}
+.abas a[aria-current="page"]{color:var(--ink)}
+.abas a[aria-current="page"] .i{filter:none;opacity:1}
+body[data-modo="carregando"] .abas,body[data-modo="entrar"] .abas,body[data-modo="semacesso"] .abas,body[data-modo="erro"] .abas,body[data-form="1"] .abas{display:none}
+
+/* blocos */
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.card > .h3:first-child{margin-bottom:4px}
+.secao{margin:24px 0 6px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.secao h2{font-size:18px}
+.secao a{font-size:14px;font-weight:600}
+.frase{background:var(--mostarda-soft);border-radius:16px;padding:12px 14px;margin:10px 0;font-weight:600;font-size:15px}
+.vazio{text-align:center;color:var(--ink-2);padding:26px 12px}
+.vazio .e{font-size:44px;line-height:1.2}
+.ola{margin:10px 0 16px}
+
+/* botões e campos */
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 18px;font-weight:700;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;text-decoration:none;color:inherit;text-align:center}
+.btn-pri{background:var(--btn);color:#fff}
+.btn-sec{background:var(--surface-2);color:var(--ink)}
+.btn-fan{background:transparent;color:var(--ink-2);padding:10px 12px;min-height:40px;font-weight:600}
+.btn-perigo{background:transparent;color:var(--ketchup);box-shadow:inset 0 0 0 1.5px var(--ketchup-soft)}
+.btn-perigo-cheio{background:var(--btn);color:#fff}
+.btn-bloco{display:flex;width:100%}
+.btn-grande{font-size:19px;min-height:60px;border-radius:18px;font-family:var(--f-display);font-weight:800}
+.btn-mini{min-height:36px;padding:6px 12px;font-size:14px;border-radius:11px}
+.btn[disabled]{opacity:.45;cursor:default}
+.campo{display:block;margin:16px 0}
+.campo > span,.rot{display:block;font-weight:700;font-size:15px;margin-bottom:7px}
+.campo small{color:var(--ink-2);font-weight:500}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:13px;padding:12px 14px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:48px}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+input:focus,select:focus,textarea:focus{border-color:var(--mostarda)}
+textarea{min-height:88px;resize:vertical}
+.msg{color:var(--ketchup);font-weight:600;font-size:14px;min-height:0;margin:8px 0}
+.msg:empty{display:none}
+.msg.ok{color:var(--verde)}
+.linha-add{display:flex;gap:8px;margin-top:10px}
+.linha-add input{flex:1}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;margin:14px 0}
+.check input{width:22px;height:22px;accent-color:var(--ketchup)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
+
+/* chips e escalas */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.rolagem{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chips.rolagem::-webkit-scrollbar{display:none}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none}
+a.chip{text-decoration:none;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip .av{margin-left:-6px}
+.escala{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.escala button{appearance:none;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;height:50px;font:800 20px/1 var(--f-display);cursor:pointer;padding:0}
+.escala button[aria-pressed="true"]{background:var(--mostarda);border-color:var(--mostarda);color:#2B1E17}
+.leg{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin:2px 2px 0}
+.attr{padding:13px 0;border-top:1px solid var(--line)}
+.attr:first-of-type{border-top:0}
+.attr .t{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.attr .t b{font-size:16px}
+.attr .t small{color:var(--ink-2);font-size:13px}
+.attr.destaque{background:var(--mostarda-soft);margin:6px -10px 0;padding:13px 10px;border-radius:14px;border-top:0}
+.linha-ponto{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:10px;margin:10px 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{appearance:none;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;min-height:42px;font-weight:650;font-size:14px;cursor:pointer;padding:4px}
+.seg button[aria-pressed="true"][data-v="-1"]{background:var(--btn-azul);border-color:var(--btn-azul);color:#fff}
+.seg button[aria-pressed="true"][data-v="0"]{background:var(--btn-verde);border-color:var(--btn-verde);color:#fff}
+.seg button[aria-pressed="true"][data-v="1"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.sn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sn button{appearance:none;border:1.5px solid var(--line);background:var(--surface);border-radius:15px;min-height:56px;font:800 18px/1 var(--f-display);cursor:pointer}
+.sn button[aria-pressed="true"][data-v="sim"]{background:var(--btn-verde);border-color:var(--btn-verde);color:#fff}
+.sn button[aria-pressed="true"][data-v="nao"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.mini-t{font-weight:700;font-size:14px;margin:14px 0 8px}
+.mini-t:first-of-type{margin-top:6px}
+.chips + input{margin-top:10px}
+
+/* pessoas e itens */
+.av{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;font-size:19px;line-height:1;flex:none;background:var(--c,#999);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.av.p{width:26px;height:26px;font-size:14px}
+.av.g{width:54px;height:54px;font-size:29px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border-radius:17px;box-shadow:var(--shadow);margin:10px 0;text-decoration:none;color:inherit;cursor:pointer;width:100%;border:0;text-align:left}
+.thumb{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none;background:var(--surface-2);display:grid;place-items:center;font-size:28px;overflow:hidden}
+.item .meio{flex:1;min-width:0}
+.item .nome{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .info{color:var(--ink-2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.notas-mini{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:132px}
+.nm{display:inline-flex;align-items:center;gap:4px;background:var(--surface-2);border-radius:999px;padding:2px 9px 2px 2px;font-weight:800;font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.tag.ok{background:var(--verde-soft);color:var(--verde)}
+.tag.pend{background:var(--mostarda-soft);color:var(--mostarda-ink)}
+.grupo{font:750 14px/1.2 var(--f-body);color:var(--ink-2);margin:20px 2px 4px;text-transform:none}
+.linha-av{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.linha-av:first-child{border-top:0}
+.linha-av b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* prova */
+.foto-grande{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);display:block;background:var(--surface-2);margin:4px 0 14px}
+.cab{margin:6px 0 10px}
+.lugar{font-weight:600;margin-top:6px}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.rev{display:grid;gap:12px;margin:12px 0}
+.rev-card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;border-top:6px solid var(--c,#999);animation:entra .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.rev-card{animation:none}}
+.rev-top{display:flex;align-items:center;gap:12px}
+.rev-top .quem{flex:1;min-width:0}
+.rev-top .quem b{display:block;font:800 19px/1.1 var(--f-display)}
+.rev-top .n{font:800 46px/1 var(--f-display)}
+.rev-top .n small{font-size:16px;color:var(--ink-2);font-weight:700}
+.rev .obs{font-family:var(--f-hand);font-size:23px;line-height:1.15;margin:10px 0 2px}
+.rev .det{font-size:14px;margin:6px 0}
+.rev .det b{font-weight:700}
+.tags-linha{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.mesa{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mesa b{font:800 34px/1 var(--f-display)}
+.cab-ficha{display:flex;align-items:center;gap:12px;margin:6px 0 8px}
+
+/* barras */
+.barras{display:grid;gap:8px;margin:10px 0 2px}
+.barra{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:8px;font-size:14px}
+.barra .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .b{height:11px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.barra .b i{display:block;height:100%;border-radius:99px;background:var(--mostarda)}
+.barra .v{font-weight:800;text-align:right;font-size:14px}
+.barra .v small{font-weight:600;color:var(--ink-2);font-size:11px}
+.barra.fraca{opacity:.55}
+.pilha{display:flex;height:11px;border-radius:99px;overflow:hidden;background:var(--surface-2)}
+.pilha i{display:block;height:100%}
+.pt{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.pt small{display:block;color:var(--ink-2);font-size:12px;margin-top:3px}
+.leg-cores{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:6px}
+.leg-cores span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat div{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:12px 6px;text-align:center}
+.stat b{display:block;font:800 25px/1.1 var(--f-display)}
+.stat span{font-size:12px;color:var(--ink-2)}
+.lista-simples{list-style:none;padding:0;margin:8px 0 0}
+.lista-simples li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.lista-simples li:first-child{border-top:0}
+.lista-simples li .txt{flex:1;min-width:0}
+.lista-simples li small{display:block;color:var(--ink-2);font-size:12px}
+.lista-simples .nota{font:800 18px/1 var(--f-display)}
+
+/* duelos */
+.duelo-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:8px 0}
+.duelo-lado{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:10px;text-align:center;min-width:0}
+.duelo-lado .thumb{width:100%;height:auto;aspect-ratio:1;border-radius:12px;font-size:44px;margin-bottom:8px}
+.duelo-lado b{display:block;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.duelo-lado small{display:block;color:var(--ink-2);font-size:12px;overflow-wrap:anywhere}
+.duelo-lado.venceu{box-shadow:0 0 0 3px var(--mostarda),var(--shadow)}
+.vs{font:800 21px/1 var(--f-display);color:var(--ketchup)}
+.voto{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.voto:first-of-type{border-top:0}
+.voto button{appearance:none;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;min-height:46px;font-weight:700;cursor:pointer;padding:6px;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+.voto button[aria-pressed="true"]{background:var(--mostarda);border-color:var(--mostarda);color:#2B1E17}
+.duelo-mini{display:grid;grid-template-columns:44px 1fr auto 1fr 44px;gap:8px;align-items:center}
+.duelo-mini .thumb{width:44px;height:44px;border-radius:12px;font-size:22px}
+.duelo-mini .t{font-size:13px;font-weight:650;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.duelo-mini .t.dir{text-align:right}
+
+/* pessoa */
+.emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emojis button{appearance:none;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;height:44px;font-size:21px;cursor:pointer;padding:0}
+.emojis button[aria-pressed="true"]{border-color:var(--ink);background:var(--surface-2)}
+.cores{display:flex;gap:10px;flex-wrap:wrap}
+.cores button{appearance:none;width:38px;height:38px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line);background:var(--c);cursor:pointer;padding:0}
+.cores button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.previa{display:flex;align-items:center;gap:12px;margin:6px 0}
+
+/* entrar */
+.boas{text-align:center;margin:28px 0 8px}
+.boas img{width:84px;height:84px;border-radius:24px;box-shadow:var(--shadow)}
+.boas .h1{margin-top:14px}
+
+/* folha de confirmação e aviso */
+.fundo{position:fixed;inset:0;background:rgba(20,12,8,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.folha{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:sobe .22s ease both}
+@keyframes sobe{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.folha p{margin:0 0 16px;font-size:16px;font-weight:600}
+.folha .acoes-f{display:grid;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;font-size:14px;z-index:80;width:max-content;max-width:calc(100% - 32px);box-shadow:var(--shadow);text-align:center}
+body[data-form="1"] .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.carregando{color:var(--ink-2);text-align:center;padding:40px 0}
+</style>
+<script src="../firebase-config.js"></script>
+</head>
+<body data-modo="carregando">
+<header class="topo">
+  <button class="voltar oculto" id="btn-voltar" type="button" aria-label="Voltar">‹</button>
+  <div class="marca"><img class="logo" src="icon-192.png" alt=""><span>Meu Paladar</span></div>
+  <span class="sync oculto" id="sync" data-s="ok" role="status"></span>
+</header>
+<main id="main"><p class="carregando">Carregando…</p></main>
+<nav class="abas" id="abas" aria-label="Seções">
+  <a href="#/inicio" data-aba="inicio"><span class="i" aria-hidden="true">🏠</span>Início</a>
+  <a href="#/diario" data-aba="diario"><span class="i" aria-hidden="true">📖</span>Diário</a>
+  <a href="#/duelos" data-aba="duelos"><span class="i" aria-hidden="true">⚔️</span>Duelos</a>
+  <a href="#/paladar" data-aba="paladar"><span class="i" aria-hidden="true">✨</span>Paladar</a>
+  <a href="#/pessoas" data-aba="pessoas"><span class="i" aria-hidden="true">👥</span>Pessoas</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+'use strict';
+/* Meu Paladar: diário de provas compartilhado.
+   Os dados ficam no mesmo Firebase da lista de compras, em lista/paladar/...,
+   então quem tem acesso à lista da casa também usa este app. */
+const V_FB = '10.12.2';
+const CFG = window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey ? window.FIREBASE_CONFIG : null;
+const RAIZ = ['lista', 'paladar'];
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const enc = s => encodeURIComponent(String(s));
+const num = (n, d = 1) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+/* ---------- a ficha ---------- */
+const ATRIB = [
+  { k: 'aparencia', nome: 'Aparência', dica: 'deu vontade de comer?' },
+  { k: 'aroma', nome: 'Aroma', dica: 'o cheiro te atraiu?' },
+  { k: 'sabor', nome: 'Sabor', dica: 'gostou do gosto?' },
+  { k: 'textura', nome: 'Textura', dica: 'gostou da sensação na boca?' },
+  { k: 'geral', nome: 'Geral', dica: 'no fim das contas' }
+];
+const ATRIB4 = ATRIB.slice(0, 4);
+const GOSTOS = ['Doce', 'Salgado', 'Ácido', 'Amargo', 'Umami', 'Picante'];
+const TEXTURAS = ['Crocante', 'Macio', 'Cremoso', 'Suculento', 'Firme', 'Seco', 'Gorduroso', 'Borrachudo'];
+const PONTO = [{ k: 'sal', nome: 'Sal' }, { k: 'doce', nome: 'Doce' }, { k: 'acidez', nome: 'Acidez' }, { k: 'gordura', nome: 'Gordura' }, { k: 'picancia', nome: 'Picância' }];
+const PONTO_V = { '-1': 'Faltou', '0': 'No ponto', '1': 'Passou' };
+const CATEGORIAS = ['Hambúrguer', 'Pizza', 'Japonesa', 'Massa', 'Brasileira', 'Árabe', 'Mexicana', 'Lanche', 'Salgado', 'Doce', 'Sorvete', 'Café', 'Bebida'];
+const CAT_EMOJI = { 'Hambúrguer': '🍔', 'Pizza': '🍕', 'Japonesa': '🍣', 'Massa': '🍝', 'Brasileira': '🍛', 'Árabe': '🥙', 'Mexicana': '🌮', 'Lanche': '🥪', 'Salgado': '🥟', 'Doce': '🍰', 'Sorvete': '🍦', 'Café': '☕', 'Bebida': '🥤' };
+const PARTES = {
+  'Hambúrguer': ['Pão', 'Carne', 'Queijo', 'Molho', 'Picles', 'Salada', 'Batata'],
+  'Pizza': ['Massa', 'Borda', 'Molho', 'Queijo', 'Cobertura'],
+  'Japonesa': ['Arroz', 'Peixe', 'Alga', 'Molho', 'Recheio', 'Empanado'],
+  'Massa': ['Massa', 'Molho', 'Queijo', 'Recheio', 'Carne'],
+  'Brasileira': ['Arroz', 'Feijão', 'Carne', 'Farofa', 'Salada', 'Molho'],
+  'Árabe': ['Pão', 'Pasta', 'Carne', 'Recheio', 'Molho', 'Salada'],
+  'Mexicana': ['Tortilha', 'Carne', 'Molho', 'Queijo', 'Guacamole', 'Pimenta'],
+  'Lanche': ['Pão', 'Recheio', 'Queijo', 'Molho', 'Acompanhamento'],
+  'Salgado': ['Massa', 'Recheio', 'Casquinha', 'Molho'],
+  'Doce': ['Massa', 'Recheio', 'Cobertura', 'Calda', 'Fruta'],
+  'Sorvete': ['Sorvete', 'Cobertura', 'Calda', 'Casquinha', 'Pedaços'],
+  'Café': ['Aroma', 'Corpo', 'Acidez', 'Final', 'Espuma'],
+  'Bebida': ['Sabor', 'Doçura', 'Gás', 'Gelo', 'Aroma']
+};
+const PARTES_PADRAO = ['Base', 'Recheio', 'Molho', 'Cobertura', 'Acompanhamento'];
+const EMOJIS = ['😋', '😎', '🤓', '🥰', '🤠', '🦊', '🐻', '🐱', '🍔', '🍕', '🍣', '🌮', '🍰', '🍦', '☕', '🌶️'];
+const CORES = ['#C93B25', '#2F6FA8', '#2A7F55', '#8E4FB8', '#D9821A', '#C2457E', '#2E99A3', '#7A6450'];
+
+/* ---------- estado ---------- */
+const st = {
+  modo: 'carregando',            // carregando | entrar | semacesso | app | erro
+  user: null, fb: null, unsubs: [],
+  pessoas: new Map(), provas: new Map(), aval: new Map(), duelos: new Map(),
+  carregado: { pessoas: false, provas: false, avaliacoes: false, duelos: false },
+  meta: {}, sync: 'conectando', fotos: new Map()
+};
+const FORMS = new Set(['nova', 'editar', 'ficha', 'pessoa', 'novoduelo']);
+
+/* ---------- utilidades ---------- */
+const str = (v, max = 200) => (typeof v === 'string' ? v : '').trim().slice(0, max);
+const ms = v => (v && typeof v.toMillis === 'function') ? v.toMillis() : (typeof v === 'number' ? v : 0);
+const fotoOk = v => (typeof v === 'string' && v.length < 1400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : '';
+const nota = v => (Number.isInteger(v) && v >= 1 && v <= 5) ? v : null;
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hoje = () => iso(new Date());
+const ontem = () => { const d = new Date(); d.setDate(d.getDate() - 1); return iso(d); };
+const dataObj = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const DOW = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+function dataCurta(s) { if (!s) return ''; if (s === hoje()) return 'hoje'; if (s === ontem()) return 'ontem'; const d = dataObj(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; }
+function dataLonga(s) {
+  if (!s) return ''; if (s === hoje()) return 'hoje'; if (s === ontem()) return 'ontem';
+  const d = dataObj(s);
+  return `${DOW[d.getDay()]}, ${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}${d.getFullYear() !== new Date().getFullYear() ? ' de ' + d.getFullYear() : ''}`;
+}
+const media = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
+function pearson(xs, ys) {
+  const n = xs.length; if (n < 3) return null;
+  const mx = media(xs), my = media(ys);
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { const dx = xs[i] - mx, dy = ys[i] - my; sxy += dx * dy; sxx += dx * dx; syy += dy * dy; }
+  if (!sxx || !syy) return null;
+  return sxy / Math.sqrt(sxx * syy);
+}
+let toastT = 0;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2800);
+}
+function confirmar(texto, ok = 'Confirmar', perigo = false) {
+  return new Promise(res => {
+    const fundo = document.createElement('div');
+    fundo.className = 'fundo';
+    fundo.innerHTML = `<div class="folha" role="dialog" aria-modal="true"><p>${esc(texto)}</p><div class="acoes-f">
+      <button type="button" class="btn ${perigo ? 'btn-perigo-cheio' : 'btn-pri'}" data-r="1">${esc(ok)}</button>
+      <button type="button" class="btn btn-sec" data-r="0">Cancelar</button></div></div>`;
+    fundo.addEventListener('click', e => {
+      const b = e.target.closest('[data-r]');
+      if (b || e.target === fundo) { fundo.remove(); res(!!(b && b.dataset.r === '1')); }
+    });
+    document.body.appendChild(fundo);
+    $('[data-r="1"]', fundo).focus();
+  });
+}
+
+/* ---------- conversão dos documentos (dados de outras pessoas nunca viram HTML sem esc) ---------- */
+function convPessoa(id, x) {
+  return { id, nome: str(x.nome, 40) || 'Sem nome', emoji: EMOJIS.includes(x.emoji) ? x.emoji : (str(x.emoji, 8) || '😋'),
+    cor: CORES.includes(x.cor) ? x.cor : CORES[0], email: str(x.email, 120).toLowerCase(), criado: ms(x.criado) };
+}
+function convProva(id, x) {
+  return { id, prato: str(x.prato, 80), lugar: str(x.lugar, 80), categoria: str(x.categoria, 40),
+    data: (typeof x.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.data)) ? x.data : hoje(),
+    participantes: Array.isArray(x.participantes) ? [...new Set(x.participantes.filter(s => typeof s === 'string' && s.length < 64))].slice(0, 30) : [],
+    revelado: !!x.revelado, thumb: fotoOk(x.thumb), temFoto: !!x.temFoto, criado: ms(x.criado), por: str(x.por, 120) };
+}
+function convAval(id, x) {
+  const n = {}; const xn = x.n && typeof x.n === 'object' ? x.n : {};
+  ATRIB.forEach(a => { const v = nota(xn[a.k]); if (v) n[a.k] = v; });
+  const ponto = {}; const xp = x.ponto && typeof x.ponto === 'object' ? x.ponto : {};
+  PONTO.forEach(p => { if ([-1, 0, 1].includes(xp[p.k])) ponto[p.k] = xp[p.k]; });
+  return { id, prova: str(x.prova, 64), pessoa: str(x.pessoa, 64), n,
+    gostos: Array.isArray(x.gostos) ? GOSTOS.filter(g => x.gostos.includes(g)) : [],
+    texturas: Array.isArray(x.texturas) ? TEXTURAS.filter(t => x.texturas.includes(t)) : [],
+    ponto, melhor: str(x.melhor, 40), pior: str(x.pior, 40),
+    deNovo: x.deNovo === true ? true : (x.deNovo === false ? false : null), obs: str(x.obs, 500), em: ms(x.em) };
+}
+function convDuelo(id, x) {
+  const votos = {};
+  if (x.votos && typeof x.votos === 'object') Object.keys(x.votos).forEach(k => { if (x.votos[k] === 'a' || x.votos[k] === 'b') votos[k] = x.votos[k]; });
+  return { id, a: str(x.a, 64), b: str(x.b, 64), votos, criado: ms(x.criado) };
+}
+
+/* ---------- consultas ---------- */
+const emailAtual = () => ((st.user && st.user.email) || '').toLowerCase();
+const pessoasOrdenadas = () => [...st.pessoas.values()].sort((a, b) => (a.criado - b.criado) || a.nome.localeCompare(b.nome, 'pt-BR'));
+const provasOrdenadas = () => [...st.provas.values()].sort((a, b) => b.data.localeCompare(a.data) || (b.criado - a.criado));
+const participantes = p => p.participantes.filter(pid => st.pessoas.has(pid));
+const avDe = (provaId, pid) => st.aval.get(provaId + '__' + pid) || null;
+function pessoaEu() { const e = emailAtual(); if (!e) return null; for (const p of st.pessoas.values()) if (p.email === e) return p; return null; }
+function categoriasUsadas() {
+  const extras = [];
+  provasOrdenadas().forEach(p => { if (p.categoria && !CATEGORIAS.includes(p.categoria) && !extras.includes(p.categoria)) extras.push(p.categoria); });
+  return CATEGORIAS.concat(extras);
+}
+function avatar(pid, cls = '') {
+  const p = st.pessoas.get(pid);
+  if (!p) return '';
+  return `<span class="av ${cls}" style="--c:${p.cor}" title="${esc(p.nome)}" aria-hidden="true">${esc(p.emoji)}</span>`;
+}
+const emojiCat = c => CAT_EMOJI[c] || '🍽️';
+function thumbHtml(p) {
+  return p.thumb ? `<img class="thumb" src="${esc(p.thumb)}" alt="">` : `<div class="thumb" aria-hidden="true">${emojiCat(p.categoria)}</div>`;
+}
+const carregandoHtml = () => '<p class="carregando">Carregando…</p>';
+const naoAchou = (txt = 'Não encontrei isso aqui.') => `<div class="vazio"><div class="e">🤷</div><p>${esc(txt)}</p><a class="btn btn-sec" href="#/inicio">Voltar ao início</a></div>`;
+
+/* ---------- Firebase ---------- */
+const col = nome => st.fb.fsM.collection(st.fb.db, ...RAIZ, nome);
+const ref = (nome, id) => st.fb.fsM.doc(st.fb.db, ...RAIZ, nome, id);
+const novoId = nome => st.fb.fsM.doc(col(nome)).id;
+function falhaGravar(e) {
+  console.warn(e);
+  toast(e && e.code === 'permission-denied' ? 'Sem permissão para salvar. Confira o acesso do seu e-mail.' : 'Não deu para salvar. Tente de novo.');
+}
+const gravar = p => { Promise.resolve(p).catch(falhaGravar); };
+
+async function iniciarFirebase() {
+  if (!CFG) { st.modo = 'erro'; render(); return; }
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${V_FB}/`;
+    const [appM, authM, fsM] = await Promise.all([
+      import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+    const app = appM.initializeApp(CFG);
+    const auth = authM.getAuth(app);   // a sessão fica salva no aparelho até tocar em Sair
+    let db;
+    try { db = fsM.initializeFirestore(app, { localCache: fsM.persistentLocalCache({ tabManager: fsM.persistentMultipleTabManager() }) }); }
+    catch (e) { db = fsM.getFirestore(app); }
+    st.fb = { authM, fsM, auth, db };
+    authM.onAuthStateChanged(auth, aoMudarUsuario);
+  } catch (e) {
+    console.error(e);
+    st.modo = 'erro'; render();
+  }
+}
+function pararEscuta() { st.unsubs.forEach(f => { try { f(); } catch (e) { /* já encerrada */ } }); st.unsubs = []; }
+function aoMudarUsuario(u) {
+  pararEscuta();
+  st.pessoas.clear(); st.provas.clear(); st.aval.clear(); st.duelos.clear(); st.fotos.clear();
+  Object.keys(st.carregado).forEach(k => { st.carregado[k] = false; });
+  st.meta = {}; st.sync = 'conectando';
+  st.user = u || null;
+  if (!u) { st.modo = 'entrar'; render(); return; }
+  st.modo = 'app';
+  assinar();
+  render();
+}
+function assinar() {
+  const { fsM } = st.fb;
+  const fontes = [['pessoas', st.pessoas, convPessoa], ['provas', st.provas, convProva], ['avaliacoes', st.aval, convAval], ['duelos', st.duelos, convDuelo]];
+  fontes.forEach(([nome, mapa, conv]) => {
+    st.unsubs.push(fsM.onSnapshot(col(nome), { includeMetadataChanges: true }, snap => {
+      mapa.clear();
+      snap.docs.forEach(d => {
+        let x = null;
+        try { x = conv(d.id, d.data({ serverTimestamps: 'estimate' }) || {}); } catch (e) { x = null; }
+        if (x) mapa.set(d.id, x);
+      });
+      st.carregado[nome] = true;
+      st.meta[nome] = snap.metadata || {};
+      atualizarSync();
+      if (st.modo === 'semacesso' && snap.metadata && !snap.metadata.fromCache) st.modo = 'app';
+      agendarRender();
+    }, err => {
+      if (err && err.code === 'permission-denied') {
+        if (st.modo !== 'semacesso') { st.modo = 'semacesso'; render(); }
+      } else {
+        console.warn(err);
+        toast('Não deu para sincronizar agora. Confira a internet.');
+      }
+    }));
+  });
+}
+function atualizarSync() {
+  const ms_ = Object.values(st.meta);
+  st.sync = ms_.some(m => m.hasPendingWrites) ? 'pendente' : ms_.some(m => m.fromCache) ? (navigator.onLine === false ? 'offline' : 'conectando') : 'ok';
+  pintarSync();
+}
+function pintarSync() {
+  const el = $('#sync');
+  el.classList.toggle('oculto', st.modo !== 'app');
+  el.dataset.s = st.sync;
+  el.textContent = { ok: 'sincronizado', pendente: 'salvando…', offline: 'offline · salvo aqui', conectando: 'conectando…' }[st.sync];
+}
+window.addEventListener('online', atualizarSync);
+window.addEventListener('offline', atualizarSync);
+
+/* ---------- gravações ---------- */
+function salvarPessoa(id, dados) {
+  const { fsM } = st.fb;
+  const pid = id || novoId('pessoas');
+  const extra = id ? {} : { criado: fsM.serverTimestamp(), por: emailAtual() };
+  gravar(fsM.setDoc(ref('pessoas', pid), { ...dados, ...extra }, { merge: true }));
+  const atual = st.pessoas.get(pid);
+  st.pessoas.set(pid, convPessoa(pid, { ...(atual || {}), ...dados, criado: atual ? atual.criado : Date.now() }));
+  return pid;
+}
+function apagarPessoa(pid) {
+  const { fsM, db } = st.fb;
+  const lote = fsM.writeBatch(db);
+  lote.delete(ref('pessoas', pid));
+  [...st.aval.values()].filter(a => a.pessoa === pid).forEach(a => lote.delete(ref('avaliacoes', a.id)));
+  gravar(lote.commit());
+  st.pessoas.delete(pid);
+}
+function salvarProva(id, dados, foto) {
+  const { fsM } = st.fb;
+  const pid = id || novoId('provas');
+  const extra = {};
+  if (foto && foto.img) { extra.thumb = foto.thumb; extra.temFoto = true; }
+  else if (foto === null) { extra.thumb = ''; extra.temFoto = false; }
+  const novo = id ? {} : { criado: fsM.serverTimestamp(), por: emailAtual(), revelado: false };
+  gravar(fsM.setDoc(ref('provas', pid), { ...dados, ...extra, ...novo }, { merge: true }));
+  if (foto && foto.img) { st.fotos.set(pid, foto.img); gravar(fsM.setDoc(ref('fotos', pid), { img: foto.img })); }
+  else if (foto === null) { st.fotos.delete(pid); gravar(fsM.deleteDoc(ref('fotos', pid))); }
+  const atual = st.provas.get(pid);
+  st.provas.set(pid, convProva(pid, { ...(atual || {}), ...dados, ...extra, revelado: atual ? atual.revelado : false, criado: atual ? atual.criado : Date.now() }));
+  return pid;
+}
+function apagarProva(id) {
+  const { fsM, db } = st.fb;
+  const lote = fsM.writeBatch(db);
+  lote.delete(ref('provas', id));
+  lote.delete(ref('fotos', id));
+  [...st.aval.values()].filter(a => a.prova === id).forEach(a => lote.delete(ref('avaliacoes', a.id)));
+  [...st.duelos.values()].filter(d => d.a === id || d.b === id).forEach(d => lote.delete(ref('duelos', d.id)));
+  gravar(lote.commit());
+  st.provas.delete(id);
+}
+function salvarAval(provaId, pid, dados) {
+  const { fsM } = st.fb;
+  const id = provaId + '__' + pid;
+  gravar(fsM.setDoc(ref('avaliacoes', id), { prova: provaId, pessoa: pid, ...dados, em: fsM.serverTimestamp(), por: emailAtual() }));
+  st.aval.set(id, convAval(id, { prova: provaId, pessoa: pid, ...dados, em: Date.now() }));
+}
+function apagarAval(provaId, pid) {
+  const id = provaId + '__' + pid;
+  gravar(st.fb.fsM.deleteDoc(ref('avaliacoes', id)));
+  st.aval.delete(id);
+}
+function revelar(provaId, v) {
+  gravar(st.fb.fsM.updateDoc(ref('provas', provaId), { revelado: v }));
+  const p = st.provas.get(provaId); if (p) p.revelado = v;
+}
+function salvarDuelo(a, b) {
+  const { fsM } = st.fb;
+  const id = novoId('duelos');
+  gravar(fsM.setDoc(ref('duelos', id), { a, b, votos: {}, criado: fsM.serverTimestamp(), por: emailAtual() }));
+  st.duelos.set(id, convDuelo(id, { a, b, votos: {}, criado: Date.now() }));
+  return id;
+}
+function votar(did, pid, v) {
+  gravar(st.fb.fsM.setDoc(ref('duelos', did), { votos: { [pid]: v } }, { merge: true }));
+  const d = st.duelos.get(did); if (d) d.votos[pid] = v;
+}
+function apagarDuelo(did) { gravar(st.fb.fsM.deleteDoc(ref('duelos', did))); st.duelos.delete(did); }
+async function carregarFoto(id) {
+  if (st.fotos.has(id)) return st.fotos.get(id);
+  try {
+    const s = await st.fb.fsM.getDoc(ref('fotos', id));
+    const img = s.exists() ? fotoOk((s.data() || {}).img) : '';
+    if (img) st.fotos.set(id, img);
+    return img;
+  } catch (e) { return ''; }
+}
+async function prepararFoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+    const desenhar = (max, q) => {
+      const s = Math.min(1, max / Math.max(W, H));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(W * s)); c.height = Math.max(1, Math.round(H * s));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', q);
+    };
+    let grande = desenhar(1000, 0.72);
+    if (grande.length > 700000) grande = desenhar(820, 0.62);
+    if (grande.length > 700000) grande = desenhar(640, 0.55);
+    return { img: grande, thumb: desenhar(200, 0.62) };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ---------- rotas ---------- */
+function rota() {
+  const partes = (location.hash || '#/inicio').replace(/^#\/?/, '').split('/');
+  let a = [];
+  try { a = partes.slice(1).map(decodeURIComponent); } catch (e) { a = []; }
+  return { v: partes[0] || 'inicio', a };
+}
+const ABA = { inicio: 'inicio', nova: 'inicio', diario: 'diario', prova: 'diario', ficha: 'diario', editar: 'diario',
+  duelos: 'duelos', novoduelo: 'duelos', duelo: 'duelos', paladar: 'paladar', pessoas: 'pessoas', pessoa: 'pessoas' };
+const PAI = { prova: () => '#/diario', ficha: a => '#/prova/' + enc(a[0] || ''), editar: a => '#/prova/' + enc(a[0] || ''),
+  nova: () => '#/inicio', duelo: () => '#/duelos', novoduelo: () => '#/duelos', pessoa: () => '#/pessoas' };
+let navegou = false;
+function voltarPara(h) { if (navegou && history.length > 1) history.back(); else location.replace(h); }
+$('#btn-voltar').addEventListener('click', () => { const r = rota(); voltarPara(PAI[r.v] ? PAI[r.v](r.a) : '#/inicio'); });
+window.addEventListener('hashchange', () => { navegou = true; render(); window.scrollTo(0, 0); });
+
+let agendado = false;
+function agendarRender() {
+  if (agendado) return; agendado = true;
+  requestAnimationFrame(() => { agendado = false; render(true); });
+}
+function render(porDados) {
+  document.body.dataset.modo = st.modo;
+  pintarSync();
+  const m = $('#main');
+  const r = rota();
+  const sub = st.modo === 'app' && !!PAI[r.v];
+  $('#btn-voltar').classList.toggle('oculto', !sub);
+  document.body.dataset.form = st.modo === 'app' && FORMS.has(r.v) ? '1' : '';
+  if (st.modo === 'carregando') { m.dataset.view = ''; m.innerHTML = carregandoHtml(); return; }
+  if (st.modo === 'erro') { m.dataset.view = ''; return renderErro(); }
+  if (st.modo === 'entrar') { if (porDados) return; m.dataset.view = ''; return renderEntrar(); }
+  if (st.modo === 'semacesso') { m.dataset.view = ''; return renderSemAcesso(); }
+  if (porDados && FORMS.has(r.v)) return;
+  $$('#abas a').forEach(a => { if (a.dataset.aba === (ABA[r.v] || 'inicio')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (m.dataset.view && m.dataset.view !== r.v) m.dataset.view = '';
+  const fn = VIEWS[r.v] || VIEWS.inicio;
+  fn(...r.a);
+}
+
+/* ---------- entrar ---------- */
+const MSG_AUTH = {
+  'auth/invalid-credential': 'E-mail ou senha não conferem.', 'auth/wrong-password': 'E-mail ou senha não conferem.',
+  'auth/user-not-found': 'E-mail ou senha não conferem.', 'auth/invalid-email': 'Confira o e-mail digitado.',
+  'auth/missing-password': 'Digite a senha.', 'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
+  'auth/email-already-in-use': 'Esse e-mail já tem senha. Toque em "Já tenho senha" para entrar.',
+  'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos e tente de novo.',
+  'auth/network-request-failed': 'Sem internet. Conecte e tente de novo.', 'auth/user-disabled': 'Este acesso foi desativado.',
+  'auth/operation-not-allowed': 'Criar senha pelo app está desligado no Firebase. Peça para a Gabrielle criar o seu acesso.',
+  'auth/admin-restricted-operation': 'Criar senha pelo app está desligado no Firebase. Peça para a Gabrielle criar o seu acesso.'
+};
+let telaEntrar = 'entrar';
+function renderEntrar(msg = '', ok = false) {
+  const m = $('#main');
+  const email = ($('#l-email') || {}).value || '';
+  const T = {
+    entrar: { t: 'Entrar', d: 'Use o mesmo e-mail e senha da lista de compras.', b: 'Entrar' },
+    criar: { t: 'Primeiro acesso', d: 'Escolha uma senha para o seu e-mail. Para ver os dados, o seu e-mail precisa estar liberado na lista da casa.', b: 'Criar senha e entrar' },
+    esqueci: { t: 'Esqueci a senha', d: 'Vamos mandar um link para você criar uma senha nova.', b: 'Mandar link' }
+  }[telaEntrar];
+  m.innerHTML = `
+  <section class="boas"><img src="icon-512.png" alt=""><h1 class="h1">Meu Paladar</h1><p class="mao">descobrindo do que eu gosto</p></section>
+  <form class="card" id="f-entrar" novalidate>
+    <h2 class="h3">${T.t}</h2>
+    <p class="sub">${T.d}</p>
+    <label class="campo"><span>E-mail</span><input id="l-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required value="${esc(email)}"></label>
+    ${telaEntrar !== 'esqueci' ? `<label class="campo"><span>Senha</span><input id="l-senha" type="password" autocomplete="${telaEntrar === 'criar' ? 'new-password' : 'current-password'}" required minlength="6"></label>` : ''}
+    <p class="msg${ok ? ' ok' : ''}" id="l-msg" role="alert">${esc(msg)}</p>
+    <button class="btn btn-pri btn-bloco" type="submit">${T.b}</button>
+    <div class="links">${telaEntrar === 'entrar'
+      ? '<button type="button" class="btn btn-fan" data-tela="criar">Primeiro acesso</button><button type="button" class="btn btn-fan" data-tela="esqueci">Esqueci a senha</button>'
+      : '<button type="button" class="btn btn-fan" data-tela="entrar">Já tenho senha</button>'}</div>
+  </form>`;
+  $$('[data-tela]', m).forEach(b => b.addEventListener('click', () => { telaEntrar = b.dataset.tela; renderEntrar(); }));
+  $('#f-entrar').addEventListener('submit', async e => {
+    e.preventDefault();
+    const em = $('#l-email').value.trim().toLowerCase();
+    const senha = ($('#l-senha') || {}).value || '';
+    const botao = $('#f-entrar button[type=submit]');
+    const msgEl = $('#l-msg');
+    if (!em) { msgEl.className = 'msg'; msgEl.textContent = 'Digite o e-mail.'; return; }
+    botao.disabled = true;
+    if (telaEntrar !== 'esqueci') history.replaceState(null, '', '#/inicio');   // quem entra começa pelo início
+    try {
+      if (telaEntrar === 'entrar') await st.fb.authM.signInWithEmailAndPassword(st.fb.auth, em, senha);
+      else if (telaEntrar === 'criar') await st.fb.authM.createUserWithEmailAndPassword(st.fb.auth, em, senha);
+      else {
+        await st.fb.authM.sendPasswordResetEmail(st.fb.auth, em);
+        telaEntrar = 'entrar';
+        renderEntrar('Se esse e-mail tiver acesso, o link chega em instantes. Confira também o spam.', true);
+        return;
+      }
+    } catch (err) {
+      botao.disabled = false;
+      msgEl.className = 'msg';
+      msgEl.textContent = MSG_AUTH[err && err.code] || 'Não deu certo. Confira os dados e tente de novo.';
+    }
+  });
+}
+function renderErro() {
+  $('#main').innerHTML = `<div class="vazio"><div class="e">📡</div><h1 class="h2">Não consegui abrir</h1>
+    <p>Confira a internet e tente de novo. Depois da primeira vez, o app abre mesmo sem internet.</p>
+    <button class="btn btn-pri" id="er-tentar">Tentar de novo</button></div>`;
+  $('#er-tentar').addEventListener('click', () => location.reload());
+}
+function renderSemAcesso() {
+  const m = $('#main');
+  m.innerHTML = `<section class="boas"><img src="icon-512.png" alt=""></section>
+  <section class="card">
+    <h1 class="h2">Falta liberar o seu e-mail</h1>
+    <p>Você entrou como <b>${esc(emailAtual())}</b>, mas esse e-mail ainda não tem acesso.</p>
+    <p class="sub">O Meu Paladar usa o mesmo acesso da lista de compras. A Gabrielle precisa colocar este e-mail na lista da casa, nas regras do Firebase. Depois é só tocar em Tentar de novo.</p>
+    <div class="acoes"><button class="btn btn-pri" id="sa-tentar">Tentar de novo</button><button class="btn btn-sec" id="sa-sair">Sair</button></div>
+  </section>`;
+  $('#sa-tentar').addEventListener('click', () => aoMudarUsuario(st.user));
+  $('#sa-sair').addEventListener('click', () => st.fb.authM.signOut(st.fb.auth));
+}
+
+/* ---------- início ---------- */
+function cartaoProva(p) {
+  const parts = participantes(p);
+  const feitos = parts.filter(pid => avDe(p.id, pid)).length;
+  let dir;
+  if (!parts.length) dir = '<span class="tag">sem participantes</span>';
+  else if (p.revelado) {
+    dir = `<div class="notas-mini">${parts.map(pid => { const a = avDe(p.id, pid); return a && a.n.geral ? `<span class="nm">${avatar(pid, 'p')}${a.n.geral}</span>` : ''; }).join('')}</div>`;
+  } else if (feitos === parts.length) dir = '<span class="tag ok">pronto pra revelar</span>';
+  else dir = `<span class="tag pend">${feitos} de ${parts.length} avaliaram</span>`;
+  const info = [p.lugar, dataCurta(p.data)].filter(Boolean).join(' · ');
+  return `<a class="item" href="#/prova/${enc(p.id)}">${thumbHtml(p)}<div class="meio"><div class="nome">${esc(p.prato || 'Sem nome')}</div><div class="info">${esc(info)}</div></div>${dir}</a>`;
+}
+function renderInicio() {
+  const m = $('#main');
+  const eu = pessoaEu();
+  const nome = eu ? eu.nome : (emailAtual().split('@')[0] || '');
+  const provas = provasOrdenadas();
+  const pend = provas.filter(p => !p.revelado && participantes(p).length).slice(0, 6);
+  const resto = provas.filter(p => !pend.includes(p)).slice(0, 5);
+  const lugares = new Set(provas.map(p => p.lugar.toLowerCase()).filter(Boolean));
+  const pronto = st.carregado.pessoas && st.carregado.provas;
+  let semPessoas = '';
+  if (pronto && st.pessoas.size === 0) {
+    semPessoas = `<section class="card"><h2 class="h3">Primeiro, quem vai provar?</h2>
+      <p class="sub">Cadastre você e quem participa das provas. Cada pessoa tem a própria ficha e as próprias descobertas.</p>
+      <a class="btn btn-sec btn-bloco" href="#/pessoa">＋ Adicionar pessoas</a></section>`;
+  } else if (pronto && !eu) {
+    semPessoas = `<section class="card"><h2 class="h3">Qual dessas pessoas é você?</h2>
+      <p class="sub">Assim o app abre direto nas suas descobertas. Toque no seu nome e marque "Esta pessoa sou eu".</p>
+      <a class="btn btn-sec btn-bloco" href="#/pessoas">Escolher em Pessoas</a></section>`;
+  }
+  m.innerHTML = `
+    <section class="ola"><p class="mao">oi${nome ? ', ' + esc(nome) : ''}!</p><h1 class="h1">O que vamos provar hoje?</h1></section>
+    <a class="btn btn-pri btn-grande btn-bloco" href="#/nova">＋ Nova prova</a>
+    ${semPessoas}
+    ${!pronto ? carregandoHtml() : ''}
+    ${pend.length ? `<div class="secao"><h2>Esperando a revelação</h2></div>${pend.map(cartaoProva).join('')}` : ''}
+    ${pronto && resto.length ? `<div class="secao"><h2>Últimas provas</h2>${provas.length > pend.length + resto.length ? '<a href="#/diario">ver todas</a>' : ''}</div>${resto.map(cartaoProva).join('')}` : ''}
+    ${pronto && !provas.length ? '<div class="vazio"><div class="e">🍔</div><p>Nenhuma prova ainda. A primeira pode ser hoje!</p></div>' : ''}
+    ${provas.length ? `<div class="stat"><div><b>${provas.length}</b><span>${provas.length === 1 ? 'prova' : 'provas'}</span></div><div><b>${lugares.size}</b><span>${lugares.size === 1 ? 'lugar' : 'lugares'}</span></div><div><b>${st.pessoas.size}</b><span>${st.pessoas.size === 1 ? 'pessoa' : 'pessoas'}</span></div></div>
+      <a class="btn btn-sec btn-bloco" href="#/paladar">✨ Ver o que já deu pra descobrir</a>` : ''}`;
+}
+
+/* ---------- nova prova / editar ---------- */
+function chipsPessoas(sel) {
+  const ps = pessoasOrdenadas();
+  if (!ps.length) return '<p class="sub">Ninguém cadastrado ainda. Adicione abaixo.</p>';
+  return ps.map(p => `<button type="button" class="chip" data-pid="${esc(p.id)}" aria-pressed="${sel.has(p.id)}">${avatar(p.id, 'p')}${esc(p.nome)}</button>`).join('');
+}
+function renderNova(editId) {
+  const m = $('#main');
+  const p = editId ? st.provas.get(editId) : null;
+  if (editId && !p) { m.innerHTML = st.carregado.provas ? naoAchou('Essa prova não existe mais.') : carregandoHtml(); return; }
+  const ult = provasOrdenadas()[0];
+  const eu = pessoaEu();
+  const todas = pessoasOrdenadas();
+  let inicial = [];
+  if (p) inicial = participantes(p);
+  else if (ult && participantes(ult).length) inicial = participantes(ult);
+  else if (todas.length && todas.length <= 4) inicial = todas.map(x => x.id);
+  else if (eu) inicial = [eu.id];
+  const f = { categoria: p ? p.categoria : '', part: new Set(inicial), foto: undefined };
+  const cats = categoriasUsadas();
+  const lugares = [...new Set(provasOrdenadas().map(x => x.lugar).filter(Boolean))].slice(0, 40);
+  const temFoto = p && (p.temFoto || p.thumb);
+  m.innerHTML = `
+  <h1 class="h2">${p ? 'Editar prova' : 'Nova prova'}</h1>
+  <form id="f-prova" novalidate>
+    <label class="campo"><span>O que é?</span><input id="np-prato" type="text" maxlength="80" enterkeyhint="next" placeholder="Ex.: Smash duplo com cheddar" value="${esc(p ? p.prato : '')}"></label>
+    <label class="campo"><span>Onde?</span><input id="np-lugar" type="text" maxlength="80" list="np-lugares" enterkeyhint="next" placeholder="Ex.: Pickles Curitiba" value="${esc(p ? p.lugar : '')}"></label>
+    <datalist id="np-lugares">${lugares.map(l => `<option value="${esc(l)}"></option>`).join('')}</datalist>
+    <div class="campo"><span class="rot">Categoria</span>
+      <div class="chips" id="np-cats">${cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${f.categoria === c}">${CAT_EMOJI[c] ? CAT_EMOJI[c] + ' ' : ''}${esc(c)}</button>`).join('')}<button type="button" class="chip" id="np-outra" aria-pressed="false">＋ Outra</button></div>
+      <input id="np-cat-nova" type="text" maxlength="40" placeholder="Nome da categoria" class="oculto" style="margin-top:10px">
+    </div>
+    <label class="campo"><span>Quando?</span><input id="np-data" type="date" value="${p ? p.data : hoje()}"></label>
+    <div class="campo"><span class="rot">Quem participou?</span>
+      <div class="chips" id="np-part">${chipsPessoas(f.part)}</div>
+      <div class="linha-add"><input id="np-pessoa" type="text" maxlength="40" enterkeyhint="done" placeholder="Adicionar pessoa"><button type="button" class="btn btn-sec" id="np-add">Adicionar</button></div>
+    </div>
+    <div class="campo"><span class="rot">Foto <small>(opcional)</small></span>
+      <div id="np-previa"></div>
+      <label class="btn btn-sec btn-bloco" for="np-foto" id="np-foto-rot">📷 ${temFoto ? 'Trocar foto' : 'Tirar ou escolher foto'}</label>
+      <input id="np-foto" type="file" accept="image/*" class="sr">
+    </div>
+    <p class="msg" id="np-msg" role="alert"></p>
+    <button class="btn btn-pri btn-grande btn-bloco" type="submit">${p ? 'Salvar' : 'Salvar e avaliar'}</button>
+    ${p ? '<button type="button" class="btn btn-perigo btn-bloco" id="np-apagar" style="margin-top:12px">Apagar esta prova</button>' : ''}
+  </form>`;
+  const previa = $('#np-previa');
+  const pintarPrevia = src => {
+    previa.innerHTML = src ? `<div class="previa"><img class="thumb" src="${esc(src)}" alt="Foto da prova"><button type="button" class="btn btn-fan" id="np-tirar">Remover foto</button></div>` : '';
+    const t = $('#np-tirar');
+    if (t) t.addEventListener('click', () => { f.foto = null; pintarPrevia(''); $('#np-foto-rot').textContent = '📷 Tirar ou escolher foto'; });
+  };
+  if (temFoto) pintarPrevia(p.thumb || '');
+  $('#np-cats').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const nova = $('#np-cat-nova');
+    $$('#np-cats .chip').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    if (b.id === 'np-outra') { b.setAttribute('aria-pressed', 'true'); f.categoria = ''; nova.classList.remove('oculto'); nova.focus(); return; }
+    nova.classList.add('oculto');
+    if (f.categoria === b.dataset.cat) { f.categoria = ''; return; }
+    f.categoria = b.dataset.cat; b.setAttribute('aria-pressed', 'true');
+  });
+  $('#np-part').addEventListener('click', e => {
+    const b = e.target.closest('[data-pid]'); if (!b) return;
+    const pid = b.dataset.pid;
+    if (f.part.has(pid)) f.part.delete(pid); else f.part.add(pid);
+    b.setAttribute('aria-pressed', String(f.part.has(pid)));
+  });
+  const addPessoa = () => {
+    const i = $('#np-pessoa'); const nome = i.value.trim();
+    if (!nome) { i.focus(); return; }
+    const n = st.pessoas.size;
+    const pid = salvarPessoa(null, { nome: nome.slice(0, 40), emoji: EMOJIS[n % EMOJIS.length], cor: CORES[n % CORES.length], email: '' });
+    f.part.add(pid); i.value = '';
+    $('#np-part').innerHTML = chipsPessoas(f.part);
+    toast(`${nome} entrou para as provas!`);
+  };
+  $('#np-add').addEventListener('click', addPessoa);
+  $('#np-pessoa').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPessoa(); } });
+  $('#np-foto').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    const rot = $('#np-foto-rot'); rot.textContent = 'Preparando a foto…';
+    try { f.foto = await prepararFoto(file); pintarPrevia(f.foto.thumb); rot.textContent = '📷 Trocar foto'; }
+    catch (err) { rot.textContent = '📷 Tirar ou escolher foto'; toast('Não consegui abrir essa foto. Tente outra.'); }
+    e.target.value = '';
+  });
+  $('#f-prova').addEventListener('submit', e => {
+    e.preventDefault();
+    const msg = $('#np-msg');
+    const prato = $('#np-prato').value.trim();
+    const categoria = f.categoria || $('#np-cat-nova').value.trim();
+    const parts = [...f.part].filter(pid => st.pessoas.has(pid));
+    if (!prato) { msg.textContent = 'Diga o que vocês vão provar.'; $('#np-prato').focus(); return; }
+    if (!parts.length) { msg.textContent = 'Escolha quem participou (ou adicione alguém).'; return; }
+    const dados = { prato: prato.slice(0, 80), lugar: $('#np-lugar').value.trim().slice(0, 80), categoria: categoria.slice(0, 40),
+      data: /^\d{4}-\d{2}-\d{2}$/.test($('#np-data').value) ? $('#np-data').value : hoje(), participantes: parts };
+    const id = salvarProva(editId || null, dados, f.foto);
+    if (p) { toast('Prova atualizada.'); voltarPara('#/prova/' + enc(id)); }
+    else location.replace('#/prova/' + enc(id));
+  });
+  const apagar = $('#np-apagar');
+  if (apagar) apagar.addEventListener('click', async () => {
+    if (!(await confirmar(`Apagar "${p.prato || 'esta prova'}"? As avaliações e os duelos dela também somem.`, 'Apagar', true))) return;
+    apagarProva(p.id); toast('Prova apagada.'); location.replace('#/diario');
+  });
+}
+
+/* ---------- prova: avaliações e revelação ---------- */
+function linhaPonto(a) {
+  const itens = PONTO.filter(pt => pt.k in a.ponto).map(pt => `${pt.nome}: ${PONTO_V[a.ponto[pt.k]].toLowerCase()}`);
+  return itens.length ? `<p class="det">⚖️ ${esc(itens.join(' · '))}</p>` : '';
+}
+function cartaoRevelado(p, pid, a, i) {
+  const pes = st.pessoas.get(pid);
+  const barras = ATRIB4.filter(at => a.n[at.k]).map(at => `<div class="barra"><span class="l">${at.nome}</span><span class="b"><i style="width:${a.n[at.k] * 20}%"></i></span><span class="v">${a.n[at.k]}</span></div>`).join('');
+  const tags = a.gostos.concat(a.texturas).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  return `<article class="rev-card" style="--c:${pes.cor};animation-delay:${i * 160}ms">
+    <div class="rev-top">${avatar(pid, 'g')}<div class="quem"><b>${esc(pes.nome)}</b>${a.deNovo === true ? '<span class="tag ok">pediria de novo</span>' : a.deNovo === false ? '<span class="tag">não pediria de novo</span>' : ''}</div>
+      <div class="n">${a.n.geral || '–'}<small>/5</small></div></div>
+    ${barras ? `<div class="barras">${barras}</div>` : ''}
+    ${tags ? `<div class="tags-linha">${tags}</div>` : ''}
+    ${linhaPonto(a)}
+    ${a.melhor || a.pior ? `<p class="det">${a.melhor ? `💚 <b>Melhor:</b> ${esc(a.melhor)}` : ''}${a.melhor && a.pior ? ' &nbsp; ' : ''}${a.pior ? `💔 <b>Pior:</b> ${esc(a.pior)}` : ''}</p>` : ''}
+    ${a.obs ? `<p class="obs">“${esc(a.obs)}”</p>` : ''}
+    <a class="btn btn-fan btn-mini" href="#/ficha/${enc(p.id)}/${enc(pid)}">Editar avaliação</a>
+  </article>`;
+}
+function renderProva(id) {
+  const m = $('#main');
+  const p = st.provas.get(id);
+  if (!p) { m.innerHTML = st.carregado.provas ? naoAchou('Essa prova não existe mais.') : carregandoHtml(); return; }
+  const parts = participantes(p);
+  const avs = parts.map(pid => ({ pid, a: avDe(p.id, pid) }));
+  const feitos = avs.filter(x => x.a);
+  const todos = parts.length > 0 && feitos.length === parts.length;
+  const fotoSrc = st.fotos.get(p.id) || p.thumb;
+  const cat = p.categoria ? `${CAT_EMOJI[p.categoria] ? CAT_EMOJI[p.categoria] + ' ' : ''}${p.categoria}` : '';
+  let corpo;
+  if (p.revelado) {
+    const gerais = feitos.map(x => x.a.n.geral).filter(Boolean);
+    const sim = feitos.filter(x => x.a.deNovo === true).length;
+    corpo = `
+      ${gerais.length > 1 ? `<section class="card mesa"><div><p class="sub">Média da mesa</p><b>${num(media(gerais))}</b></div><div style="text-align:right"><p class="sub">Pediriam de novo</p><b>${sim}<small class="sub"> de ${feitos.length}</small></b></div></section>` : ''}
+      <div class="rev">${feitos.map((x, i) => cartaoRevelado(p, x.pid, x.a, i)).join('')}
+      ${avs.filter(x => !x.a).map(x => `<div class="item">${avatar(x.pid)}<div class="meio"><div class="nome">${esc(st.pessoas.get(x.pid).nome)}</div><div class="info">ainda não avaliou</div></div><a class="btn btn-sec btn-mini" href="#/ficha/${enc(p.id)}/${enc(x.pid)}">Avaliar</a></div>`).join('')}</div>
+      <button class="btn btn-fan btn-bloco" id="pv-esconder" type="button">Esconder as notas para revelar de novo</button>`;
+  } else {
+    corpo = `
+      <section class="card">
+        <h2 class="h3">Avaliações</h2>
+        <p class="sub">Cada um avalia sem ver a nota do outro. As notas ficam escondidas até a revelação.</p>
+        <div>${avs.map(x => `<div class="linha-av">${avatar(x.pid)}<b>${esc(st.pessoas.get(x.pid).nome)}</b>${x.a
+          ? `<span class="tag ok">🔒 guardada</span><a class="btn btn-fan btn-mini" href="#/ficha/${enc(p.id)}/${enc(x.pid)}">Editar</a>`
+          : `<a class="btn btn-pri btn-mini" href="#/ficha/${enc(p.id)}/${enc(x.pid)}">Avaliar</a>`}</div>`).join('')}</div>
+        ${!parts.length ? '<p class="sub">Ninguém marcado como participante. Toque em Editar para escolher.</p>' : ''}
+      </section>
+      <button class="btn btn-pri btn-grande btn-bloco" id="pv-revelar" type="button" ${todos ? '' : 'disabled'}>🎉 Revelar as notas</button>
+      ${!todos && feitos.length ? '<button class="btn btn-fan btn-bloco" id="pv-revelar-ja" type="button">Revelar mesmo sem todo mundo</button>' : ''}
+      ${!todos && parts.length ? `<p class="sub" style="text-align:center">Falta${parts.length - feitos.length > 1 ? 'm' : ''} ${parts.length - feitos.length} de ${parts.length}.</p>` : ''}`;
+  }
+  m.innerHTML = `
+    ${p.temFoto || p.thumb ? `<img class="foto-grande" id="pv-foto" src="${esc(fotoSrc)}" alt="Foto de ${esc(p.prato)}">` : ''}
+    <section class="cab"><p class="sub">${esc([cat, dataLonga(p.data)].filter(Boolean).join(' · '))}</p>
+      <h1 class="h1">${esc(p.prato || 'Sem nome')}</h1>${p.lugar ? `<p class="lugar">📍 ${esc(p.lugar)}</p>` : ''}</section>
+    ${corpo}
+    <div class="acoes"><a class="btn btn-sec" href="#/editar/${enc(p.id)}">✏️ Editar</a><a class="btn btn-sec" href="#/novoduelo/${enc(p.id)}">⚔️ Duelo</a></div>`;
+  if (p.temFoto && !st.fotos.has(p.id)) carregarFoto(p.id).then(src => { const im = $('#pv-foto'); if (src && im && rota().a[0] === p.id) im.src = src; });
+  const rv = $('#pv-revelar'); if (rv) rv.addEventListener('click', () => { revelar(p.id, true); render(); });
+  const rj = $('#pv-revelar-ja'); if (rj) rj.addEventListener('click', async () => {
+    if (await confirmar('Revelar agora? Quem ainda não avaliou pode avaliar depois.', 'Revelar')) { revelar(p.id, true); render(); }
+  });
+  const es = $('#pv-esconder'); if (es) es.addEventListener('click', () => { revelar(p.id, false); render(); window.scrollTo(0, 0); });
+}
+
+/* ---------- ficha ---------- */
+function renderFicha(provaId, pid) {
+  const m = $('#main');
+  const p = st.provas.get(provaId); const pes = st.pessoas.get(pid);
+  if (!p || !pes) { m.innerHTML = (st.carregado.provas && st.carregado.pessoas) ? naoAchou() : carregandoHtml(); return; }
+  const atual = avDe(provaId, pid);
+  const f = atual
+    ? { n: { ...atual.n }, gostos: [...atual.gostos], texturas: [...atual.texturas], ponto: { ...atual.ponto }, melhor: atual.melhor, pior: atual.pior, deNovo: atual.deNovo }
+    : { n: {}, gostos: [], texturas: [], ponto: {}, melhor: '', pior: '', deNovo: null };
+  const partes = PARTES[p.categoria] || PARTES_PADRAO;
+  const chipT = (grupo, t, on) => `<button type="button" class="chip" data-g="${grupo}" data-t="${esc(t)}" aria-pressed="${on}">${esc(t)}</button>`;
+  m.innerHTML = `
+  <div class="cab-ficha">${avatar(pid, 'g')}<div><p class="sub">Avaliação de</p><h1 class="h2">${esc(pes.nome)}</h1></div></div>
+  <p class="sub">${esc(p.prato || 'Sem nome')}${p.lugar ? ' · ' + esc(p.lugar) : ''}</p>
+  ${!p.revelado ? '<p class="frase">🔒 A nota fica escondida até a revelação. Não precisa responder tudo: neutro também é resposta.</p>' : ''}
+  <form id="f-ficha" novalidate>
+    <section class="card">
+      <h2 class="h3">1. Notas de 1 a 5</h2>
+      <p class="sub">1 = não gostei nada · 3 = neutro · 5 = amei</p>
+      ${ATRIB.map(at => `<div class="attr${at.k === 'geral' ? ' destaque' : ''}" data-attr="${at.k}" id="at-${at.k}">
+        <div class="t"><b>${at.nome}</b><small>${at.dica}</small></div>
+        <div class="escala" role="group" aria-label="${at.nome}">${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" aria-pressed="${f.n[at.k] === v}">${v}</button>`).join('')}</div></div>`).join('')}
+    </section>
+    <section class="card">
+      <h2 class="h3">2. Gosto que mais aparece</h2>
+      <p class="sub">Pode marcar mais de um. Umami é aquele gosto de caldo, de carne, de parmesão.</p>
+      <div class="chips">${GOSTOS.map(g => chipT('gostos', g, f.gostos.includes(g))).join('')}</div>
+    </section>
+    <section class="card">
+      <h2 class="h3">3. Textura</h2>
+      <div class="chips">${TEXTURAS.map(t => chipT('texturas', t, f.texturas.includes(t))).join('')}</div>
+    </section>
+    <section class="card">
+      <h2 class="h3">4. Algo faltou ou passou do ponto?</h2>
+      <p class="sub">Deixe em branco o que você não reparou.</p>
+      ${PONTO.map(pt => `<div class="linha-ponto" data-ponto="${pt.k}"><b>${pt.nome}</b><div class="seg">${[-1, 0, 1].map(v => `<button type="button" data-v="${v}" aria-pressed="${f.ponto[pt.k] === v}">${PONTO_V[v]}</button>`).join('')}</div></div>`).join('')}
+    </section>
+    <section class="card">
+      <h2 class="h3">5. Melhor e pior parte</h2>
+      <p class="mini-t">💚 Melhor parte</p>
+      <div class="chips" data-um="melhor">${partes.map(x => chipT('melhor', x, f.melhor === x)).join('')}</div>
+      <input type="text" id="fi-melhor" maxlength="40" placeholder="Outra parte" value="${esc(partes.includes(f.melhor) ? '' : f.melhor)}">
+      <p class="mini-t">💔 Pior parte</p>
+      <div class="chips" data-um="pior">${partes.map(x => chipT('pior', x, f.pior === x)).join('')}</div>
+      <input type="text" id="fi-pior" maxlength="40" placeholder="Outra parte" value="${esc(partes.includes(f.pior) ? '' : f.pior)}">
+    </section>
+    <section class="card">
+      <h2 class="h3">6. Pediria de novo?</h2>
+      <div class="sn" style="margin-top:10px"><button type="button" data-v="sim" aria-pressed="${f.deNovo === true}">👍 Sim</button><button type="button" data-v="nao" aria-pressed="${f.deNovo === false}">👎 Não</button></div>
+    </section>
+    <section class="card">
+      <h2 class="h3">Comentário <small class="sub">(opcional)</small></h2>
+      <textarea id="fi-obs" maxlength="500" placeholder="O que chamou atenção?" style="margin-top:10px">${esc(atual ? atual.obs : '')}</textarea>
+    </section>
+    <p class="msg" id="fi-msg" role="alert"></p>
+    <button class="btn btn-pri btn-grande btn-bloco" type="submit">Salvar avaliação</button>
+    ${atual ? '<button type="button" class="btn btn-perigo btn-bloco" id="fi-apagar" style="margin-top:12px">Apagar esta avaliação</button>' : ''}
+  </form>`;
+  const form = $('#f-ficha');
+  form.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.type === 'submit') return;
+    const at = b.closest('[data-attr]');
+    if (at && b.dataset.v) {
+      const k = at.dataset.attr, v = Number(b.dataset.v);
+      if (f.n[k] === v) delete f.n[k]; else f.n[k] = v;
+      $$('button', at).forEach(x => x.setAttribute('aria-pressed', String(f.n[k] === Number(x.dataset.v))));
+      return;
+    }
+    const pt = b.closest('[data-ponto]');
+    if (pt && b.dataset.v) {
+      const k = pt.dataset.ponto, v = Number(b.dataset.v);
+      if (f.ponto[k] === v) delete f.ponto[k]; else f.ponto[k] = v;
+      $$('button', pt).forEach(x => x.setAttribute('aria-pressed', String(f.ponto[k] === Number(x.dataset.v))));
+      return;
+    }
+    if (b.closest('.sn')) {
+      const v = b.dataset.v === 'sim';
+      f.deNovo = f.deNovo === v ? null : v;
+      $$('.sn button', form).forEach(x => x.setAttribute('aria-pressed', String(f.deNovo === (x.dataset.v === 'sim'))));
+      return;
+    }
+    const g = b.dataset.g, t = b.dataset.t;
+    if (g === 'gostos' || g === 'texturas') {
+      const arr = f[g]; const i = arr.indexOf(t);
+      if (i >= 0) arr.splice(i, 1); else arr.push(t);
+      b.setAttribute('aria-pressed', String(arr.includes(t)));
+    } else if (g === 'melhor' || g === 'pior') {
+      f[g] = f[g] === t ? '' : t;
+      $$(`[data-g="${g}"]`, form).forEach(x => x.setAttribute('aria-pressed', String(f[g] === x.dataset.t)));
+      if (f[g]) $(`#fi-${g}`).value = '';
+    }
+  });
+  ['melhor', 'pior'].forEach(g => $(`#fi-${g}`).addEventListener('input', e => {
+    if (e.target.value.trim()) { f[g] = ''; $$(`[data-g="${g}"]`, form).forEach(x => x.setAttribute('aria-pressed', 'false')); }
+  }));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!f.n.geral) {
+      $('#fi-msg').textContent = 'Dê pelo menos a nota geral (de 1 a 5).';
+      $('#at-geral').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const dados = {
+      n: f.n, gostos: f.gostos, texturas: f.texturas, ponto: f.ponto,
+      melhor: (f.melhor || $('#fi-melhor').value.trim()).slice(0, 40), pior: (f.pior || $('#fi-pior').value.trim()).slice(0, 40),
+      deNovo: f.deNovo, obs: $('#fi-obs').value.trim().slice(0, 500)
+    };
+    salvarAval(provaId, pid, dados);
+    const parts = participantes(p);
+    const todos = parts.length && parts.every(x => avDe(provaId, x));
+    toast(p.revelado ? 'Avaliação salva.' : (todos ? 'Todo mundo avaliou! Bora revelar? 🎉' : 'Avaliação guardada 🔒'));
+    voltarPara('#/prova/' + enc(provaId));
+  });
+  const ap = $('#fi-apagar');
+  if (ap) ap.addEventListener('click', async () => {
+    if (!(await confirmar(`Apagar a avaliação de ${pes.nome}?`, 'Apagar', true))) return;
+    apagarAval(provaId, pid); toast('Avaliação apagada.'); voltarPara('#/prova/' + enc(provaId));
+  });
+}
+
+/* ---------- diário ---------- */
+const filtro = { q: '', cat: '' };
+function renderDiario() {
+  const m = $('#main');
+  if (m.dataset.view !== 'diario') {
+    m.dataset.view = 'diario';
+    m.innerHTML = `<h1 class="h2">Diário</h1>
+      <div class="campo" style="margin:12px 0 10px"><input id="d-busca" type="search" placeholder="Buscar prato ou lugar" autocomplete="off" enterkeyhint="search" value="${esc(filtro.q)}"></div>
+      <div class="chips rolagem" id="d-cats"></div>
+      <div id="d-lista"></div>`;
+    $('#d-busca').addEventListener('input', e => { filtro.q = e.target.value; pintarDiario(); });
+    $('#d-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; filtro.cat = b.dataset.cat; pintarDiario(); });
+  }
+  pintarDiario();
+}
+function pintarDiario() {
+  const provas = provasOrdenadas();
+  const usadas = [...new Set(provas.map(p => p.categoria).filter(Boolean))];
+  if (filtro.cat && !usadas.includes(filtro.cat)) filtro.cat = '';
+  $('#d-cats').innerHTML = usadas.length > 1 ? [''].concat(usadas).map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${filtro.cat === c}">${c ? `${CAT_EMOJI[c] ? CAT_EMOJI[c] + ' ' : ''}${esc(c)}` : 'Todas'}</button>`).join('') : '';
+  const q = filtro.q.trim().toLowerCase();
+  const lista = provas.filter(p => (!filtro.cat || p.categoria === filtro.cat) && (!q || (p.prato + ' ' + p.lugar).toLowerCase().includes(q)));
+  const el = $('#d-lista');
+  if (!st.carregado.provas) { el.innerHTML = carregandoHtml(); return; }
+  if (!provas.length) { el.innerHTML = '<div class="vazio"><div class="e">📖</div><p>O diário começa na primeira prova.</p><a class="btn btn-pri" href="#/nova">＋ Nova prova</a></div>'; return; }
+  if (!lista.length) { el.innerHTML = '<div class="vazio"><p>Nada encontrado com esse filtro.</p></div>'; return; }
+  let html = '', grupo = '';
+  lista.forEach(p => {
+    const g = cap(dataLonga(p.data));
+    if (g !== grupo) { grupo = g; html += `<h2 class="grupo">${esc(g)}</h2>`; }
+    html += cartaoProva(p);
+  });
+  el.innerHTML = html;
+}
+
+/* ---------- duelos ---------- */
+const rotuloProva = p => p ? `${p.prato || 'Sem nome'}${p.lugar ? ' — ' + p.lugar : ''} (${dataCurta(p.data)})` : '';
+function rotulosDuelo(A, B) {
+  const igual = (A.prato || '').trim().toLowerCase() === (B.prato || '').trim().toLowerCase();
+  if (!igual) return [A.prato || 'A', B.prato || 'B'];
+  return [A.lugar || A.prato || 'A', B.lugar || B.prato || 'B'];
+}
+function placar(d) {
+  const vs = Object.entries(d.votos).filter(([pid]) => st.pessoas.has(pid)).map(([, v]) => v);
+  return { a: vs.filter(v => v === 'a').length, b: vs.filter(v => v === 'b').length };
+}
+function renderDuelos() {
+  const m = $('#main');
+  const lista = [...st.duelos.values()].filter(d => st.provas.has(d.a) && st.provas.has(d.b)).sort((x, y) => y.criado - x.criado);
+  m.innerHTML = `<h1 class="h2">Duelos</h1>
+    <p class="sub">Duas versões da mesma coisa, lado a lado. Escolher entre duas é mais fácil do que dar nota no vazio.</p>
+    <a class="btn btn-pri btn-bloco" href="#/novoduelo" style="margin:14px 0">⚔️ Novo duelo</a>
+    ${!st.carregado.duelos ? carregandoHtml() : lista.length ? lista.map(d => {
+      const A = st.provas.get(d.a), B = st.provas.get(d.b); const [la, lb] = rotulosDuelo(A, B); const pl = placar(d);
+      const res = pl.a === pl.b ? (pl.a ? 'empate' : 'sem votos') : `${pl.a > pl.b ? la : lb} venceu`;
+      return `<a class="item" href="#/duelo/${enc(d.id)}" style="display:block"><div class="duelo-mini">${thumbHtml(A)}<span class="t">${esc(la)}</span><span class="vs">${pl.a}×${pl.b}</span><span class="t dir">${esc(lb)}</span>${thumbHtml(B)}</div><p class="sub" style="text-align:center;margin:6px 0 0">${esc(res)}</p></a>`;
+    }).join('') : '<div class="vazio"><div class="e">⚔️</div><p>Nenhum duelo ainda. Que tal duas batatas fritas de lugares diferentes?</p></div>'}`;
+}
+function renderNovoDuelo(aId) {
+  const m = $('#main');
+  const provas = provasOrdenadas();
+  if (!st.carregado.provas) { m.innerHTML = carregandoHtml(); return; }
+  if (provas.length < 2) { m.innerHTML = '<h1 class="h2">Novo duelo</h1><div class="vazio"><div class="e">⚔️</div><p>Registre pelo menos duas provas para fazer um duelo.</p><a class="btn btn-pri" href="#/nova">＋ Nova prova</a></div>'; return; }
+  const A = st.provas.get(aId) || provas[0];
+  const B = provas.find(p => p.id !== A.id && p.categoria && p.categoria === A.categoria) || provas.find(p => p.id !== A.id);
+  const opcoes = sel => provas.map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(rotuloProva(p))}</option>`).join('');
+  m.innerHTML = `<h1 class="h2">Novo duelo</h1>
+    <p class="sub">Escolha as duas provas que vão se enfrentar. Depois, cada pessoa escolhe a preferida.</p>
+    <form id="f-duelo" novalidate>
+      <label class="campo"><span>De um lado</span><select id="du-a">${opcoes(A.id)}</select></label>
+      <p class="vs" style="text-align:center;margin:0">VS</p>
+      <label class="campo"><span>Do outro</span><select id="du-b">${opcoes(B.id)}</select></label>
+      <p class="msg" id="du-msg" role="alert"></p>
+      <button class="btn btn-pri btn-grande btn-bloco" type="submit">Começar o duelo</button>
+    </form>`;
+  $('#f-duelo').addEventListener('submit', e => {
+    e.preventDefault();
+    const a = $('#du-a').value, b = $('#du-b').value;
+    if (a === b) { $('#du-msg').textContent = 'Escolha duas provas diferentes.'; return; }
+    location.replace('#/duelo/' + enc(salvarDuelo(a, b)));
+  });
+}
+function renderDuelo(id) {
+  const m = $('#main');
+  const d = st.duelos.get(id);
+  const A = d && st.provas.get(d.a), B = d && st.provas.get(d.b);
+  if (!d || !A || !B) { m.innerHTML = (st.carregado.duelos && st.carregado.provas) ? naoAchou('Esse duelo não existe mais.') : carregandoHtml(); return; }
+  const [la, lb] = rotulosDuelo(A, B);
+  let pids = [...new Set(participantes(A).concat(participantes(B)))];
+  Object.keys(d.votos).forEach(pid => { if (st.pessoas.has(pid) && !pids.includes(pid)) pids.push(pid); });
+  if (!pids.length) pids = pessoasOrdenadas().map(p => p.id);
+  const pl = placar(d);
+  const venc = pl.a === pl.b ? '' : (pl.a > pl.b ? 'a' : 'b');
+  const lado = (P, l, k) => `<div class="duelo-lado${venc === k ? ' venceu' : ''}">${P.thumb ? `<img class="thumb" src="${esc(P.thumb)}" alt="">` : `<div class="thumb" aria-hidden="true">${emojiCat(P.categoria)}</div>`}<b>${esc(l)}</b><small>${esc([P.lugar !== l ? P.lugar : P.prato !== l ? P.prato : '', dataCurta(P.data)].filter(Boolean).join(' · '))}</small></div>`;
+  const notaDe = (P, pid) => { const a = avDe(P.id, pid); return P.revelado && a && a.n.geral ? ` (${a.n.geral})` : ''; };
+  m.innerHTML = `<h1 class="h2">Duelo</h1>
+    <div class="duelo-vs">${lado(A, la, 'a')}<span class="vs">VS</span>${lado(B, lb, 'b')}</div>
+    <section class="card"><h2 class="h3">Quem prefere qual?</h2>
+      ${pids.map(pid => `<div class="voto" data-pid="${esc(pid)}">${avatar(pid)}<button type="button" data-v="a" aria-pressed="${d.votos[pid] === 'a'}">${esc(la)}${notaDe(A, pid)}</button><button type="button" data-v="b" aria-pressed="${d.votos[pid] === 'b'}">${esc(lb)}${notaDe(B, pid)}</button></div>`).join('')}
+    </section>
+    <p class="frase" style="text-align:center">${pl.a + pl.b === 0 ? 'Ninguém votou ainda.' : venc ? `🏆 ${esc(venc === 'a' ? la : lb)} vence por ${Math.max(pl.a, pl.b)} a ${Math.min(pl.a, pl.b)}` : `Empate em ${pl.a} a ${pl.b}`}</p>
+    <div class="acoes"><a class="btn btn-sec" href="#/prova/${enc(A.id)}">Ver ${esc(la)}</a><a class="btn btn-sec" href="#/prova/${enc(B.id)}">Ver ${esc(lb)}</a></div>
+    <button class="btn btn-perigo btn-bloco" id="du-apagar" type="button">Apagar duelo</button>`;
+  m.querySelectorAll('.voto').forEach(linha => linha.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    votar(d.id, linha.dataset.pid, b.dataset.v); render();
+  }));
+  $('#du-apagar').addEventListener('click', async () => {
+    if (!(await confirmar('Apagar este duelo? As provas continuam no diário.', 'Apagar', true))) return;
+    apagarDuelo(d.id); toast('Duelo apagado.'); location.replace('#/duelos');
+  });
+}
+
+/* ---------- meu paladar ---------- */
+function barrasHtml(linhas) {
+  return `<div class="barras">${linhas.map(l => `<div class="barra${l.fraca ? ' fraca' : ''}"><span class="l">${esc(l.nome)}</span><span class="b"><i style="width:${Math.max(4, Math.min(100, l.v / 5 * 100))}%"></i></span><span class="v">${l.txt}</span></div>`).join('')}</div>`;
+}
+function porTag(lista, campo, tags) {
+  return tags.map(t => {
+    const g = lista.filter(x => x.a[campo].includes(t)).map(x => x.a.n.geral);
+    return { nome: t, n: g.length, m: media(g) };
+  }).filter(x => x.n).sort((x, y) => (y.m - x.m) || (y.n - x.n));
+}
+function renderPaladar(arg) {
+  const m = $('#main');
+  const ps = pessoasOrdenadas();
+  if (!st.carregado.pessoas || !st.carregado.avaliacoes || !st.carregado.provas) { m.innerHTML = '<h1 class="h2">Meu paladar</h1>' + carregandoHtml(); return; }
+  if (!ps.length) { m.innerHTML = '<h1 class="h2">Meu paladar</h1><div class="vazio"><div class="e">✨</div><p>Cadastre as pessoas e faça a primeira prova. As descobertas aparecem aqui.</p><a class="btn btn-pri" href="#/pessoa">＋ Adicionar pessoas</a></div>'; return; }
+  const eu = pessoaEu();
+  const pid = (arg && st.pessoas.has(arg)) ? arg : (eu || ps[0]).id;
+  const pes = st.pessoas.get(pid);
+  const quem = eu && eu.id === pid ? 'você' : pes.nome;
+  const pra = eu && eu.id === pid ? 'pra você' : `pra ${pes.nome}`;
+  const lista = [...st.aval.values()]
+    .filter(a => a.pessoa === pid && a.n.geral)
+    .map(a => ({ a, p: st.provas.get(a.prova) }))
+    .filter(x => x.p && x.p.revelado && x.p.participantes.includes(pid));
+  const naoRev = [...st.aval.values()].filter(a => a.pessoa === pid && st.provas.has(a.prova) && !st.provas.get(a.prova).revelado).length;
+  const seletor = ps.length > 1 ? `<div class="chips rolagem" style="margin-top:12px">${ps.map(x => `<a class="chip" href="#/paladar/${enc(x.id)}" aria-pressed="${x.id === pid}">${avatar(x.id, 'p')}${esc(x.nome)}</a>`).join('')}</div>` : '';
+  const n = lista.length;
+  if (!n) {
+    m.innerHTML = `<h1 class="h2">Meu paladar</h1>${seletor}
+      <div class="vazio"><div class="e">🌱</div><p>Ainda não tem provas reveladas de ${esc(pes.nome)}.${naoRev ? ` ${naoRev} ${naoRev === 1 ? 'avaliação espera' : 'avaliações esperam'} a revelação.` : ''}</p>
+      <p>Depois de algumas provas, os padrões começam a aparecer aqui.</p><a class="btn btn-pri" href="#/nova">＋ Nova prova</a></div>`;
+    return;
+  }
+  const gerais = lista.map(x => x.a.n.geral);
+  const resp = lista.filter(x => x.a.deNovo !== null);
+  const pctSim = resp.length ? Math.round(resp.filter(x => x.a.deNovo).length / resp.length * 100) : null;
+  const ord = (x, y) => (y.a.n.geral - x.a.n.geral) || ((y.a.deNovo === true) - (x.a.deNovo === true)) || y.p.data.localeCompare(x.p.data);
+  const favoritos = lista.filter(x => x.a.n.geral >= 4).sort(ord).slice(0, 6);
+  const nao = lista.filter(x => x.a.n.geral <= 2 || x.a.deNovo === false).sort((x, y) => -ord(x, y)).slice(0, 6);
+  const gostos = porTag(lista, 'gostos', GOSTOS);
+  const texturas = porTag(lista, 'texturas', TEXTURAS);
+  const cats = {};
+  lista.forEach(x => { const c = x.p.categoria || 'Sem categoria'; (cats[c] = cats[c] || []).push(x.a.n.geral); });
+  const catLinhas = Object.entries(cats).map(([c, g]) => ({ nome: c, n: g.length, m: media(g) })).sort((x, y) => (y.m - x.m) || (y.n - x.n));
+  const pontos = PONTO.map(pt => {
+    const c = { '-1': 0, '0': 0, '1': 0 };
+    lista.forEach(x => { if (pt.k in x.a.ponto) c[String(x.a.ponto[pt.k])]++; });
+    return { ...pt, c, tot: c['-1'] + c['0'] + c['1'] };
+  }).filter(x => x.tot);
+  const conta = campo => { const o = {}; lista.forEach(x => { const v = x.a[campo]; if (v) o[v] = (o[v] || 0) + 1; }); return Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 5); };
+  const melhores = conta('melhor'), piores = conta('pior');
+  let pesos = [];
+  if (n >= 5) {
+    pesos = ATRIB4.map(at => {
+      const pares = lista.filter(x => x.a.n[at.k]);
+      const r = pares.length >= 5 ? pearson(pares.map(x => x.a.n[at.k]), pares.map(x => x.a.n.geral)) : null;
+      return { nome: at.nome, r };
+    }).filter(x => x.r !== null).sort((x, y) => y.r - x.r);
+  }
+  // concordância com as outras pessoas
+  const outros = ps.filter(x => x.id !== pid).map(q => {
+    const comuns = lista.map(x => ({ x, b: avDe(x.p.id, q.id) })).filter(o => o.b && o.b.n.geral && o.x.p.participantes.includes(q.id));
+    if (!comuns.length) return null;
+    const difs = comuns.map(o => ({ d: o.x.a.n.geral - o.b.n.geral, p: o.x.p, g1: o.x.a.n.geral, g2: o.b.n.geral }));
+    const juntos = difs.filter(o => Math.abs(o.d) <= 1).length;
+    const maior = difs.slice().sort((u, v) => Math.abs(v.d) - Math.abs(u.d))[0];
+    return { q, total: comuns.length, juntos, maior: maior && Math.abs(maior.d) >= 2 ? maior : null };
+  }).filter(Boolean);
+  // frases de destaque
+  const frases = [];
+  const gTop = gostos.find(x => x.n >= 2 && x.m >= 4);
+  if (gTop) frases.push(`Quando tem <b>${esc(gTop.nome.toLowerCase())}</b>, a nota média ${pra} é ${num(gTop.m)}.`);
+  const tTop = texturas.find(x => x.n >= 2 && x.m >= 4);
+  if (tTop) frases.push(`Textura <b>${esc(tTop.nome.toLowerCase())}</b> costuma agradar: média ${num(tTop.m)}.`);
+  pontos.forEach(pt => {
+    if (pt.c['1'] >= 2 && pt.c['1'] > pt.tot / 2) frases.push(`<b>${esc(pt.nome)}</b> costuma passar do ponto ${pra}.`);
+    else if (pt.c['-1'] >= 2 && pt.c['-1'] > pt.tot / 2) frases.push(`Costuma faltar <b>${esc(pt.nome.toLowerCase())}</b> ${pra}.`);
+  });
+  if (pesos.length && pesos[0].r >= 0.5) frases.push(`O que mais pesa na nota ${eu && eu.id === pid ? 'sua' : 'de ' + esc(pes.nome)} é <b>${esc(pesos[0].nome.toLowerCase())}</b>.`);
+  const itemLista = x => `<li><a href="#/prova/${enc(x.p.id)}" style="display:contents;color:inherit;text-decoration:none">${thumbHtml(x.p).replace('class="thumb"', 'class="thumb" style="width:42px;height:42px;font-size:20px;border-radius:11px"')}<span class="txt">${esc(x.p.prato || 'Sem nome')}<small>${esc([x.p.lugar, dataCurta(x.p.data)].filter(Boolean).join(' · '))}</small></span><b class="nota">${x.a.n.geral}</b></a></li>`;
+  const linhasTag = arr => barrasHtml(arr.map(x => ({ nome: x.nome, v: x.m, txt: `${num(x.m)}<small> (${x.n})</small>`, fraca: x.n < 2 })));
+  m.innerHTML = `<h1 class="h2">Meu paladar</h1>${seletor}
+    <div class="stat"><div><b>${n}</b><span>${n === 1 ? 'prova' : 'provas'}</span></div><div><b>${num(media(gerais))}</b><span>nota média</span></div><div><b>${pctSim === null ? '–' : pctSim + '%'}</b><span>pediria de novo</span></div></div>
+    ${n < 4 ? '<p class="frase">🌱 Com mais algumas provas, os padrões começam a aparecer.</p>' : ''}
+    ${frases.slice(0, 4).map(f => `<p class="frase">${f}</p>`).join('')}
+    ${favoritos.length ? `<section class="card"><h2 class="h3">💚 Favoritos até agora</h2><ul class="lista-simples">${favoritos.map(itemLista).join('')}</ul></section>` : ''}
+    ${gostos.length ? `<section class="card"><h2 class="h3">Gostos</h2><p class="sub">Nota geral média quando o gosto aparece (quantas provas)</p>${linhasTag(gostos)}</section>` : ''}
+    ${texturas.length ? `<section class="card"><h2 class="h3">Texturas</h2><p class="sub">Nota geral média quando a textura aparece</p>${linhasTag(texturas)}</section>` : ''}
+    ${pontos.length ? `<section class="card"><h2 class="h3">O ponto ${esc(pra)}</h2>
+      ${pontos.map(pt => `<div class="pt"><b>${esc(pt.nome)}</b><div><div class="pilha"><i style="width:${pt.c['-1'] / pt.tot * 100}%;background:var(--azul)"></i><i style="width:${pt.c['0'] / pt.tot * 100}%;background:var(--verde)"></i><i style="width:${pt.c['1'] / pt.tot * 100}%;background:var(--ketchup)"></i></div><small>faltou ${pt.c['-1']} · no ponto ${pt.c['0']} · passou ${pt.c['1']}</small></div></div>`).join('')}
+      <div class="leg-cores"><span style="--c:var(--azul)">faltou</span><span style="--c:var(--verde)">no ponto</span><span style="--c:var(--ketchup)">passou</span></div></section>` : ''}
+    ${melhores.length || piores.length ? `<section class="card"><h2 class="h3">Partes</h2>
+      ${melhores.length ? `<p class="mini-t">💚 Mais escolhidas como melhor parte</p><div class="tags-linha">${melhores.map(([t, c]) => `<span class="tag ok">${esc(t)} · ${c}</span>`).join('')}</div>` : ''}
+      ${piores.length ? `<p class="mini-t">💔 Mais escolhidas como pior parte</p><div class="tags-linha">${piores.map(([t, c]) => `<span class="tag">${esc(t)} · ${c}</span>`).join('')}</div>` : ''}</section>` : ''}
+    ${catLinhas.length > 1 ? `<section class="card"><h2 class="h3">Categorias</h2>${linhasTag(catLinhas)}</section>` : ''}
+    ${pesos.length ? `<section class="card"><h2 class="h3">O que mais pesa na nota</h2><p class="sub">Quanto cada aspecto anda junto com a nota geral</p>
+      ${barrasHtml(pesos.map(x => ({ nome: x.nome, v: Math.max(0, x.r) * 5, txt: x.r >= 0.6 ? 'forte' : x.r >= 0.3 ? 'média' : 'fraca', fraca: x.r < 0.3 })))}</section>` : ''}
+    ${nao.length ? `<section class="card"><h2 class="h3">🙅 Não é ${esc(pra)}, por enquanto</h2><ul class="lista-simples">${nao.map(itemLista).join('')}</ul></section>` : ''}
+    ${outros.length ? `<section class="card"><h2 class="h3">Quem concorda com ${esc(quem)}</h2><ul class="lista-simples">${outros.map(o => `<li>${avatar(o.q.id, 'p')}<span class="txt">${esc(o.q.nome)}<small>concordam em ${o.juntos} de ${o.total} ${o.total === 1 ? 'prova' : 'provas'} (diferença de até 1 ponto)${o.maior ? ` · maior diferença: ${esc(o.maior.p.prato)} (${o.maior.g1} × ${o.maior.g2})` : ''}</small></span></li>`).join('')}</ul></section>` : ''}
+    <p class="sub" style="text-align:center">Só entram provas já reveladas${naoRev ? ` (${naoRev} ${naoRev === 1 ? 'espera' : 'esperam'} a revelação)` : ''}.</p>`;
+}
+
+/* ---------- pessoas ---------- */
+function renderPessoas() {
+  const m = $('#main');
+  const ps = pessoasOrdenadas();
+  const eu = pessoaEu();
+  const contagem = pid => [...st.aval.values()].filter(a => a.pessoa === pid && st.provas.has(a.prova)).length;
+  m.innerHTML = `<h1 class="h2">Pessoas</h1>
+    <p class="sub">Quem participa das provas. Cada pessoa tem a própria ficha e as próprias descobertas.</p>
+    ${!st.carregado.pessoas ? carregandoHtml() : ps.map(p => {
+      const c = contagem(p.id);
+      return `<a class="item" href="#/pessoa/${enc(p.id)}">${avatar(p.id)}<div class="meio"><div class="nome">${esc(p.nome)}</div><div class="tags">${eu && eu.id === p.id ? '<span class="tag ok">você</span>' : ''}<span class="tag">${c} ${c === 1 ? 'avaliação' : 'avaliações'}</span></div></div><span aria-hidden="true">›</span></a>`;
+    }).join('')}
+    <a class="btn btn-pri btn-bloco" href="#/pessoa" style="margin-top:12px">＋ Adicionar pessoa</a>
+    <section class="card" style="margin-top:22px">
+      <h2 class="h3">Usar em outro celular</h2>
+      <p class="sub">O Meu Paladar usa o mesmo acesso da lista de compras. Para alguém usar no próprio celular, o e-mail dessa pessoa precisa estar na lista da casa, nas regras do Firebase. Depois ela abre o link, toca em "Primeiro acesso" e cria a senha.</p>
+      <button class="btn btn-sec btn-bloco" id="pe-link" type="button">🔗 Compartilhar o link do app</button>
+    </section>
+    <section class="card"><p class="sub" style="margin:0 0 8px">Você entrou como <b>${esc(emailAtual())}</b></p><button class="btn btn-sec" id="pe-sair" type="button">Sair</button></section>`;
+  $('#pe-link').addEventListener('click', async () => {
+    const url = location.origin + location.pathname;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Meu Paladar', url }); return; }
+      await navigator.clipboard.writeText(url); toast('Link copiado.');
+    } catch (e) { if (!e || e.name !== 'AbortError') toast(url); }
+  });
+  $('#pe-sair').addEventListener('click', async () => { if (await confirmar('Sair deste celular?', 'Sair')) st.fb.authM.signOut(st.fb.auth); });
+}
+function renderPessoa(pid) {
+  const m = $('#main');
+  const p = pid ? st.pessoas.get(pid) : null;
+  if (pid && !p) { m.innerHTML = st.carregado.pessoas ? naoAchou('Essa pessoa não existe mais.') : carregandoHtml(); return; }
+  const meu = emailAtual();
+  const eu = pessoaEu();
+  const n = st.pessoas.size;
+  const usadas = new Set([...st.pessoas.values()].map(x => x.cor));
+  const f = { emoji: p ? p.emoji : EMOJIS[n % EMOJIS.length], cor: p ? p.cor : (CORES.find(c => !usadas.has(c)) || CORES[n % CORES.length]) };
+  const podeSerEu = !eu || (p && eu.id === p.id);
+  const marcadoEu = p ? p.email === meu : !eu;
+  m.innerHTML = `<h1 class="h2">${p ? 'Editar pessoa' : 'Nova pessoa'}</h1>
+    <form id="f-pessoa" novalidate>
+      <div class="previa" style="margin-top:14px"><span class="av g" id="pf-av" style="--c:${f.cor}">${esc(f.emoji)}</span><p class="sub">É assim que a pessoa aparece nas provas.</p></div>
+      <label class="campo"><span>Nome</span><input id="pf-nome" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(p ? p.nome : '')}" placeholder="Ex.: Gabi"></label>
+      <div class="campo"><span class="rot">Emoji</span><div class="emojis" id="pf-emojis">${EMOJIS.map(e => `<button type="button" data-e="${esc(e)}" aria-pressed="${f.emoji === e}">${e}</button>`).join('')}</div></div>
+      <div class="campo"><span class="rot">Cor</span><div class="cores" id="pf-cores">${CORES.map(c => `<button type="button" data-c="${c}" style="--c:${c}" aria-pressed="${f.cor === c}" aria-label="Cor"></button>`).join('')}</div></div>
+      ${podeSerEu ? `<label class="check"><input type="checkbox" id="pf-eu" ${marcadoEu ? 'checked' : ''}> Esta pessoa sou eu <small class="sub">(${esc(meu)})</small></label>` : `<p class="sub">Você já aparece como ${esc(eu.nome)}.</p>`}
+      <p class="msg" id="pf-msg" role="alert"></p>
+      <button class="btn btn-pri btn-grande btn-bloco" type="submit">Salvar</button>
+      ${p ? '<button type="button" class="btn btn-perigo btn-bloco" id="pf-apagar" style="margin-top:12px">Apagar pessoa</button>' : ''}
+    </form>`;
+  const av = $('#pf-av');
+  $('#pf-emojis').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; f.emoji = b.dataset.e; av.textContent = f.emoji; $$('#pf-emojis button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  $('#pf-cores').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; f.cor = b.dataset.c; av.style.setProperty('--c', f.cor); $$('#pf-cores button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+  $('#f-pessoa').addEventListener('submit', e => {
+    e.preventDefault();
+    const nome = $('#pf-nome').value.trim();
+    if (!nome) { $('#pf-msg').textContent = 'Digite o nome.'; $('#pf-nome').focus(); return; }
+    const chk = $('#pf-eu');
+    let email = p ? p.email : '';
+    if (chk) email = chk.checked ? meu : (email === meu ? '' : email);
+    salvarPessoa(p ? p.id : null, { nome: nome.slice(0, 40), emoji: f.emoji, cor: f.cor, email });
+    toast(p ? 'Pessoa atualizada.' : `${nome} entrou para as provas!`);
+    voltarPara('#/pessoas');
+  });
+  const ap = $('#pf-apagar');
+  if (ap) ap.addEventListener('click', async () => {
+    if (!(await confirmar(`Apagar ${p.nome}? As avaliações dessa pessoa também somem.`, 'Apagar', true))) return;
+    apagarPessoa(p.id); toast('Pessoa apagada.'); voltarPara('#/pessoas');
+  });
+}
+
+const VIEWS = { inicio: renderInicio, nova: () => renderNova(null), editar: renderNova, prova: renderProva, ficha: renderFicha,
+  diario: renderDiario, duelos: renderDuelos, novoduelo: renderNovoDuelo, duelo: renderDuelo, paladar: renderPaladar,
+  pessoas: renderPessoas, pessoa: renderPessoa };
+
+render();
+iniciarFirebase();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
+})();
+</script>
+</body>
+</html>

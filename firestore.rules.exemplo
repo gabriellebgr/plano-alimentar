@@ -12,6 +12,7 @@ service cloud.firestore {
       ]);
     }
     // Lista de compras: todo mundo da casa lê e escreve.
+    // Também cobre o Meu Paladar (pasta paladar/), que guarda os dados em lista/paladar/...
     match /lista/{doc=**} {
       allow read, write: if daCasa();
     }
