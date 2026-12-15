@@ -1,5 +1,5 @@
 // Service worker do Plano Alimentar 1.400: guarda o app para abrir sem internet.
-const CACHE = 'plano1400-225d75ea0f-p1';
+const CACHE = 'plano1400-388ea63d82-p1';
 const FONTES = 'plano1400-fontes';
 const LIBS = 'plano1400-libs';
 const APP = ['./', './index.html', './manifest.webmanifest', './firebase-config.js', './icon-192.png', './icon-512.png',

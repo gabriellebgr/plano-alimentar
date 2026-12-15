@@ -796,6 +796,7 @@ function renderPreparo() {
 
 /* ---------- Categorias da lista da casa ---------- */
 const CATS = [
+  { id: 'natal', nome: 'Natal', nota: 'Ingredientes já somados dos cookies, do brownie, do cheesecake, da torta escocesa e da torta de limão com mirtilo. Sal, bicarbonato e amido vão pouquinho: confira se já tem.' },
   { id: 'acougue', nome: 'Açougue' }, { id: 'hortifruti', nome: 'Legumes e verduras' },
   { id: 'frutas', nome: 'Frutas e castanhas' }, { id: 'laticinios', nome: 'Laticínios e padaria' },
   { id: 'despensa', nome: 'Despensa', nota: 'Confira o que já tem em casa.' }, { id: 'bebidas', nome: 'Bebidas' },
@@ -842,10 +843,44 @@ function categorizar(nome) {
   return melhor ? melhor.cat : 'outros';
 }
 
+/* ---------- Itens que entram de uma vez na lista da casa (ex.: as receitas de Natal) ---------- */
+// Cada pacote entra uma vez só: o primeiro aparelho da casa que abrir o app inclui os itens e marca o pacote em
+// lista/compras (campo pacotes). Depois disso, um item apagado não volta. Depois da data "ate", o pacote não entra mais.
+const PACOTES = [{
+  id: 'natal-2026', cat: 'natal', ate: '2026-12-25', aviso: 'Os ingredientes de Natal entraram na lista',
+  itens: [
+    ['manteiga', 'Manteiga sem sal', '910 g (5 tabletes de 200 g)'],
+    ['ovos', 'Ovos', '9'],
+    ['cream-cheese', 'Cream cheese', '750 g (5 potes de 150 g)'],
+    ['creme-fresco', 'Creme de leite fresco', '150 ml'],
+    ['leite-condensado', 'Leite condensado', '3 latas de 395 g'],
+    ['creme-caixinha', 'Creme de leite de caixinha', '3 de 200 g'],
+    ['leite-po', 'Leite em pó', '50 g'],
+    ['farinha', 'Farinha de trigo', '715 g (pacote de 1 kg)'],
+    ['acucar', 'Açúcar refinado', '≈550 g (pacote de 1 kg)'],
+    ['mascavo', 'Açúcar mascavo claro', '200 g'],
+    ['confeiteiro', 'Açúcar de confeiteiro', '225 g'],
+    ['amido', 'Amido de milho', '12 g'],
+    ['choc-branco', 'Chocolate branco', '320 g'],
+    ['choc-meio-amargo', 'Chocolate meio amargo', '100 g'],
+    ['choc-ao-leite', 'Chocolate ao leite', '100 g'],
+    ['choc-brownie', 'Chocolate do brownie (confirmar o tipo)', '210 g'],
+    ['gotas', 'Gotas de chocolate meio amargo', '225 g'],
+    ['cacau', 'Cacau em pó 100%', '15 g'],
+    ['biscoito', 'Biscoito de chocolate', '150 g'],
+    ['baunilha', 'Extrato de baunilha', '15 ml'],
+    ['corante', 'Corante alimentício vermelho em gel', '1'],
+    ['bicarbonato', 'Bicarbonato de sódio', ''],
+    ['sal', 'Sal', 'pitada'],
+    ['mirtilo', 'Mirtilo', '220 g (2 caixinhas de 125 g)'],
+    ['limao', 'Limão', '3']
+  ]
+}];
+
 /* ---------- Lista da casa (Firebase): login com e-mail e senha, só no app ---------- */
 const casa = (() => {
   const V = '10.12.2';
-  const st = { user: null, papel: null, marcados: {}, ordemPlano: {}, catPlano: {}, removidos: {}, qtdPlano: {}, extras: [], erro: null, sync: 'carregando', fb: null, unsubs: [] };
+  const st = { user: null, papel: null, marcados: {}, ordemPlano: {}, catPlano: {}, removidos: {}, qtdPlano: {}, pacotes: {}, extras: [], erro: null, sync: 'carregando', fb: null, unsubs: [] };
   let onChange = () => {};
   const chavePapel = uid => 'plano1400:papel:' + uid;
   function lerPapel(uid) { try { return localStorage.getItem(chavePapel(uid)); } catch (e) { return null; } }
@@ -871,8 +906,8 @@ const casa = (() => {
   async function aoMudarUsuario(user) {
     st.unsubs.forEach(u => { try { u(); } catch (e) { /* já encerrada */ } });
     st.unsubs = [];
-    st.user = user || null; st.marcados = {}; st.ordemPlano = {}; st.catPlano = {}; st.removidos = {}; st.qtdPlano = {}; st.extras = []; st.erro = null; st.sync = 'carregando';
-    st.docServidor = false; st.extrasServidor = false; st.docAntigo = false; viradaFeita = false;
+    st.user = user || null; st.marcados = {}; st.ordemPlano = {}; st.catPlano = {}; st.removidos = {}; st.qtdPlano = {}; st.pacotes = {}; st.extras = []; st.erro = null; st.sync = 'carregando';
+    st.docServidor = false; st.extrasServidor = false; st.docAntigo = false; viradaFeita = false; pacotesFeitos = false;
     if (!user) { st.papel = null; onChange('saiu'); return; }
     st.papel = lerPapel(user.uid);
     assinar();
@@ -903,7 +938,9 @@ const casa = (() => {
       st.catPlano = (d && d.cat) || {};
       st.removidos = antiga ? {} : ((d && d.removidos) || {});
       st.qtdPlano = antiga ? {} : ((d && d.qtd) || {});
+      st.pacotes = (d && d.pacotes) || {};
       virar();
+      incluirPacotes();
       st.sync = snap.metadata.hasPendingWrites ? 'pendente' : snap.metadata.fromCache ? 'offline' : 'ok';
       st.erro = null;
       onChange('dados');
@@ -917,6 +954,7 @@ const casa = (() => {
           cat: CAT_IDS.has(x.cat) ? x.cat : categorizar(x.nome), ordem: Number.isFinite(x.ordem) ? x.ordem : t };
       }).sort((a, b) => a.t - b.t);
       virar();
+      incluirPacotes();
       onChange('dados');
     }, falha));
   }
@@ -931,6 +969,25 @@ const casa = (() => {
     lote.set(fsM.doc(db, 'lista', 'compras'), { versao: LISTA, marcados: fsM.deleteField(), removidos: fsM.deleteField(), qtd: fsM.deleteField() }, { merge: true });
     st.extras.filter(x => x.marcado).forEach(x => lote.delete(fsM.doc(db, 'lista', 'compras', 'extras', x.id)));
     lote.commit().catch(e => { viradaFeita = false; avisar(e); });
+  }
+  // Pacotes de itens (PACOTES): entram uma vez só na lista da casa, e só com os dados do servidor, para um cache
+  // desatualizado não incluir de novo o que alguém já apagou. Os ids fixos evitam itens repetidos.
+  let pacotesFeitos = false;
+  function incluirPacotes() {
+    if (pacotesFeitos || !st.docServidor || !st.extrasServidor) return;
+    pacotesFeitos = true;
+    const hoje = dateKey(new Date());
+    const novos = PACOTES.filter(p => !st.pacotes[p.id] && hoje <= p.ate);
+    if (!novos.length) return;
+    const { fsM, db } = st.fb;
+    const lote = fsM.writeBatch(db);
+    const base = Date.now();
+    novos.forEach(p => {
+      p.itens.forEach(([k, nome, qtd], n) => lote.set(fsM.doc(db, 'lista', 'compras', 'extras', p.id + '-' + k),
+        { nome, qtd, cat: p.cat, ordem: base + n, por: '', marcado: false, criado: fsM.serverTimestamp() }));
+      lote.set(fsM.doc(db, 'lista', 'compras'), { pacotes: { [p.id]: true } }, { merge: true });
+    });
+    lote.commit().then(() => { novos.forEach(p => toast(p.aviso)); }).catch(e => { pacotesFeitos = false; avisar(e); });
   }
   const avisar = e => { st.erro = (e && e.code) || 'erro'; onChange('dados'); };
   function entrar(email, senha) { return st.fb.authM.signInWithEmailAndPassword(st.fb.auth, email, senha); }
