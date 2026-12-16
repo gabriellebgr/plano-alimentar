@@ -796,7 +796,7 @@ function renderPreparo() {
 
 /* ---------- Categorias da lista da casa ---------- */
 const CATS = [
-  { id: 'natal', nome: 'Natal', nota: 'Ingredientes já somados dos cookies, do brownie, do cheesecake, da torta escocesa e da torta de limão com mirtilo. Sal, bicarbonato e amido vão pouquinho: confira se já tem.' },
+  { id: 'natal', nome: 'Natal', nota: 'Ingredientes já somados dos doces (cookies, brownie, cheesecake, torta escocesa e torta de limão com mirtilo), da carne com batatas e da farofa. Sal, temperos, azeite, bicarbonato e amido vão pouquinho: confira se já tem.' },
   { id: 'acougue', nome: 'Açougue' }, { id: 'hortifruti', nome: 'Legumes e verduras' },
   { id: 'frutas', nome: 'Frutas e castanhas' }, { id: 'laticinios', nome: 'Laticínios e padaria' },
   { id: 'despensa', nome: 'Despensa', nota: 'Confira o que já tem em casa.' }, { id: 'bebidas', nome: 'Bebidas' },
@@ -874,6 +874,25 @@ const PACOTES = [{
     ['sal', 'Sal', 'pitada'],
     ['mirtilo', 'Mirtilo', '220 g (2 caixinhas de 125 g)'],
     ['limao', 'Limão', '3']
+  ]
+}, {
+  // Carne (alcatra com batatas e crosta de parmesão) e farofa. A manteiga e o sal da carne cabem nos itens dos doces.
+  id: 'natal-2026-salgados', cat: 'natal', ate: '2026-12-25', aviso: 'A carne e a farofa de Natal entraram na lista',
+  itens: [
+    ['alcatra', 'Alcatra', '1 peça (≈1,5 kg)'],
+    ['calabresa', 'Linguiça calabresa', '1'],
+    ['bacon', 'Bacon', '1 peça'],
+    ['parmesao', 'Parmesão ralado', '1 xícara (≈80 g)'],
+    ['batata', 'Batata inglesa', '1 kg'],
+    ['cebola', 'Cebola', '2'],
+    ['cenoura', 'Cenoura', '2'],
+    ['salsinha', 'Salsinha', '1 maço'],
+    ['farofa', 'Farofa de milho pronta', '1 pacote'],
+    ['milho', 'Milho verde', '1 lata'],
+    ['panko', 'Farinha panko', '1 xícara (≈60 g)'],
+    ['azeite', 'Azeite', '2 colheres de sopa'],
+    ['paprica', 'Páprica picante', 'a gosto'],
+    ['pimenta', 'Pimenta-do-reino', 'a gosto']
   ]
 }];
 
@@ -982,12 +1001,14 @@ const casa = (() => {
     const { fsM, db } = st.fb;
     const lote = fsM.writeBatch(db);
     const base = Date.now();
+    let n = 0;   // ordem contínua: com mais de um pacote, os itens ficam na ordem da lista, um pacote depois do outro
     novos.forEach(p => {
-      p.itens.forEach(([k, nome, qtd], n) => lote.set(fsM.doc(db, 'lista', 'compras', 'extras', p.id + '-' + k),
-        { nome, qtd, cat: p.cat, ordem: base + n, por: '', marcado: false, criado: fsM.serverTimestamp() }));
+      p.itens.forEach(([k, nome, qtd]) => lote.set(fsM.doc(db, 'lista', 'compras', 'extras', p.id + '-' + k),
+        { nome, qtd, cat: p.cat, ordem: base + n++, por: '', marcado: false, criado: fsM.serverTimestamp() }));
       lote.set(fsM.doc(db, 'lista', 'compras'), { pacotes: { [p.id]: true } }, { merge: true });
     });
-    lote.commit().then(() => { novos.forEach(p => toast(p.aviso)); }).catch(e => { pacotesFeitos = false; avisar(e); });
+    lote.commit().then(() => toast(novos.length > 1 ? 'Os ingredientes de Natal entraram na lista' : novos[0].aviso))
+      .catch(e => { pacotesFeitos = false; avisar(e); });
   }
   const avisar = e => { st.erro = (e && e.code) || 'erro'; onChange('dados'); };
   function entrar(email, senha) { return st.fb.authM.signInWithEmailAndPassword(st.fb.auth, email, senha); }
